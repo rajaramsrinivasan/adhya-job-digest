@@ -87,8 +87,8 @@ def main():
     print(f"   {len(final)} made the digest; AI dropped {reasons}; AI errors {ai_errors}")
     print(f"::notice title=Review summary::{len(final)} kept of {stats['reviewed']} reviewed. "
           f"Drop reasons: {reasons}. AI errors: {ai_errors}. Rule filters dropped: {dropped}")
-    if kept and ai_errors == min(len(kept), cap):
-        raise SystemExit(f"Every AI review failed. Last error is in the warnings above.")
+    if kept and ai_errors > min(len(kept), cap) // 2:
+        raise SystemExit(f"{ai_errors} of {min(len(kept), cap)} AI reviews failed. See the warnings above.")
     report = ROOT / "digests" / f"{today}-review.csv"
     report.parent.mkdir(exist_ok=True)
     with report.open("w", newline="") as f:

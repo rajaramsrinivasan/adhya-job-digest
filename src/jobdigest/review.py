@@ -58,11 +58,13 @@ class ClaudeReviewer:
     def review(self, job: dict, listed: bool) -> dict:
         msg = self.client.messages.create(
             model=self.model,
-            max_tokens=500,
+            max_tokens=2000,
             system=SYSTEM,
             messages=[{"role": "user", "content": _prompt(job, listed)}],
         )
-        return _parse(msg.content[0].text)
+        # Newer models may return a thinking block first: read only the text blocks
+        text = "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text")
+        return _parse(text)
 
 
 class MockReviewer:

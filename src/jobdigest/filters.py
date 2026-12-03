@@ -6,7 +6,7 @@ OTHER_CITIES = [
     "kolkata", "ahmedabad", "jaipur", "kochi", "cochin", "coimbatore", "chandigarh",
     "indore", "lucknow", "thiruvananthapuram", "trivandrum", "mysore", "mysuru",
     "madurai", "vizag", "visakhapatnam", "nagpur", "bhubaneswar", "pan india",
-    "multiple locations", "anywhere in india",
+    "multiple locations", "anywhere in india", "others", "other locations",
 ]
 
 # "3+ years", "2-5 years", "minimum 2 years", "at least 3 yrs"
