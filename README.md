@@ -6,7 +6,7 @@ Marketing, Management Trainee, Consulting, Product, Strategy & Ops, and growth r
 
 ## How it works
 
-1. **Collect.** It runs 20 searches on the JSearch API (Google for Jobs). That covers LinkedIn, Indeed,
+1. **Collect.** It runs 28 searches (14 roles × 2 cities) on the JSearch API (Google for Jobs). That covers LinkedIn, Indeed,
    Glassdoor, Naukri and company career pages.
 2. **Rule filters (free).** These drop:
    - jobs outside Chennai/Bengaluru, including multi-city posts
@@ -17,7 +17,7 @@ Marketing, Management Trainee, Consulting, Product, Strategy & Ops, and growth r
    the company's standing and red flags. It also writes a 2-line summary.
 4. **Safety rule (`listed_plus_vetted`).** A job is kept if the company is on the recognised list
    (✅ Avtar BCWI 2026 or GPTW Best Workplaces for Women 2026), or if Claude rates it a
-   well-known/established company with no red flags (🟡).
+   well-known/established company (🟡). Any concerns are shown on the job card.
 5. **Dedup.** `data/seen_jobs.json` remembers the jobs already processed, so each email only has new ones.
    Each day's digest is also saved in `digests/`.
 
