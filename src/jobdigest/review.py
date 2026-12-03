@@ -13,13 +13,16 @@ Product Management (APM, product analyst, product ops), and emerging business ro
 customer success, market research, business analyst on the business side).
 
 NOT wanted: software/engineering/IT/coding roles, pure field sales, telecalling, BPO voice,
-insurance agency, commission-only, roles needing 2+ years, unpaid internships.
+insurance agency, commission-only, roles needing more than 2 years, unpaid internships.
 
 Reply with ONLY a JSON object, no other text:
 {
  "role_fit": true/false,
  "role_category": "Marketing" | "Management Trainee" | "Consulting" | "Product" | "Strategy & Ops" | "Other business" | "Not a fit",
  "experience_ok": true/false,          // fresher or up to 1 year acceptable
+ "experience_band": "fresher" | "stretch" | "senior",
+   // fresher = 0-1 yr / entry level / not stated; stretch = asks 1-2 yrs (e.g. "1-2 years", "1.5+ years");
+   // senior = more than 2 years
  "experience_text": "e.g. 0-1 years / Freshers / not stated",
  "location_ok": true/false,            // based in Chennai or Bengaluru ONLY, no transfer to other cities
  "work_mode": "office" | "hybrid" | "remote" | "unclear",
@@ -29,7 +32,8 @@ Reply with ONLY a JSON object, no other text:
    // unknown = can't tell / tiny / vague;
    // risky = staffing middleman hiding the employer, MLM, fees, vague "client of ours"
  "red_flags": ["short phrases, e.g. 'asks for registration fee', 'night shift', 'field travel 80%'"],
- "fit_score": 1-10,                    // how good this is for the candidate overall
+ "fit_score": 1-10,                    // how good the ROLE is for the candidate; for "stretch" roles
+                                       // judge the role itself, don't lower the score for the 1-2 yr ask
  "summary": "2 short sentences: what the job is and why it's interesting"
 }"""
 
@@ -77,7 +81,9 @@ class MockReviewer:
                else "Strategy & Ops")
         risky = "registration fee" in t or "our client" in t
         return {
-            "role_fit": True, "role_category": cat, "experience_ok": True,
+            "role_fit": True, "role_category": cat,
+            "experience_ok": "1-2 years" not in t,
+            "experience_band": "stretch" if "1-2 years" in t else "fresher",
             "experience_text": "Freshers", "location_ok": True,
             "work_mode": "hybrid" if "hybrid" in t else "office",
             "company_standing": "risky" if risky else ("well_known" if listed else "unknown"),
@@ -93,8 +99,13 @@ def decide(job: dict, ai: dict, config: dict) -> tuple[bool, str]:
         return False, "AI reply unreadable"
     if not ai.get("role_fit"):
         return False, "role not a fit"
+    stretch = False
     if not ai.get("experience_ok"):
-        return False, "needs more experience"
+        if config["ai"].get("allow_stretch") and ai.get("experience_band") == "stretch":
+            stretch = True
+        else:
+            return False, "needs more experience"
+    job["stretch"] = stretch
     if not ai.get("location_ok"):
         return False, "location"
     mode = ai.get("work_mode", "unclear")
@@ -119,4 +130,6 @@ def decide(job: dict, ai: dict, config: dict) -> tuple[bool, str]:
         return False, f"company {standing}" + (f" / {flags[0]}" if flags else "")
     if standing == "risky" and safety != "tag_only":
         return False, "risky company"
+    if stretch and tag == "unverified":
+        return False, "stretch role at unverified company"
     return True, tag

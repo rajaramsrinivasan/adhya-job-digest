@@ -26,6 +26,35 @@ roles:
   - market research analyst fresher
   - customer success associate fresher
 
+# Top women-friendly employers searched directly in the deep scan
+# ("<company> fresher jobs in <city>"): 25 companies x 2 cities = 50 requests a week.
+company_searches:
+  - Accenture
+  - EY
+  - KPMG
+  - PwC
+  - Genpact
+  - HCLTech
+  - Tech Mahindra
+  - Barclays
+  - Mastercard
+  - ZS Associates
+  - Procter & Gamble
+  - TVS Motor
+  - HDFC Life
+  - Flipkart
+  - Titan Company
+  - Diageo India
+  - Schneider Electric
+  - Salesforce
+  - Capgemini
+  - S&P Global
+  - Marsh McLennan
+  - Synchrony
+  - Fractal Analytics
+  - General Mills
+  - AstraZeneca
+
 # Job API (JSearch = Google for Jobs: LinkedIn, Indeed, Glassdoor, Naukri, career pages)
 jsearch:
   provider: rapidapi        # "rapidapi" or "openwebninja"
@@ -43,8 +72,9 @@ jsearch:
 # AI review (Claude)
 ai:
   model: claude-haiku-5-5   # cheap + fast; switch to claude-sonnet-5-5 for sharper judgement
-  max_jobs_per_run: 200     # cost cap per day
+  max_jobs_per_run: 500     # cost cap per run (deep scans can find 500+)
   min_fit_score: 6          # 1-10; jobs below this are left out of the digest
+  allow_stretch: true       # keep roles asking 1-2 yrs at reputable firms, tagged "Stretch"
 
 # Women-safety rule:
 #   listed_plus_vetted = keep recognised-list companies + well-known
@@ -88,5 +118,23 @@ exclude_title_words:
   - director
 
 digest:
-  subject_prefix: "Daily Job Digest"
+  subject_prefix: "Fresher Jobs"
   timezone: Asia/Kolkata
+  # Public jobs page (GitHub Pages). Linked from every email.
+  pages_url: https://rajaramsrinivasan.github.io/adhya-job-digest/
+  keep_on_page_days: 45     # jobs drop off the page after this many days
+
+# One email per role group. Each AI role category maps to a group.
+groups:
+  - name: Marketing
+    color: "#d63384"
+    categories: [Marketing]
+  - name: Management Trainee & Consulting
+    color: "#6f42c1"
+    categories: [Management Trainee, Consulting]
+  - name: Product
+    color: "#0d6efd"
+    categories: [Product]
+  - name: Strategy, Ops & Business
+    color: "#198754"
+    categories: [Strategy & Ops, Other business]

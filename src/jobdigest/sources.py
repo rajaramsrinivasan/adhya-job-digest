@@ -65,47 +65,51 @@ def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
     key = os.environ["JSEARCH_API_KEY"]
     urls = list(provider["urls"])  # newest endpoint first; drop any that 404
     jobs, seen, failures = [], set(), []
-    for city in config["cities"]:
-        for role in config["roles"]:
-            query = f"{role} jobs in {city}"
-            params = {
-                "query": query,
-                "page": 1,
-                "num_pages": js.get("pages_per_query", 1),
-                "country": "in",
-                "date_posted": js.get("date_posted", "3days"),
-            }
-            try:
-                for attempt in range(4):  # retry rate limits / temporary errors
-                    r = requests.get(urls[0], headers=provider["headers"](key),
-                                     params=params, timeout=60)
-                    if r.status_code == 404 and "does not exist" in r.text and len(urls) > 1:
-                        print(f"  endpoint {urls[0]} not found, switching to {urls[1]}")
-                        urls.pop(0)
-                        continue
-                    if r.status_code not in (429, 500, 502, 503, 504):
-                        break
-                    wait = int(r.headers.get("Retry-After", 0) or 0) or 5 * (attempt + 1)
-                    print(f"  … HTTP {r.status_code}, retrying in {wait}s")
-                    time.sleep(wait)
-                if r.status_code != 200:
-                    raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
-                data = _extract_jobs(r.json())
-            except Exception as e:  # one bad query shouldn't kill the run
-                print(f"::warning::query failed: {query} -> {e}")
-                failures.append(str(e))
-                time.sleep(2)
-                continue
-            print(f"  {len(data):>3} results  {query}")
-            for raw in data:
-                if _expired(raw):
+    queries = [f"{role} jobs in {city}" for city in config["cities"] for role in config["roles"]]
+    company_queries = set()
+    if mode == "deep":
+        company_queries = {f"{co} fresher jobs in {city}" for city in config["cities"]
+                           for co in config.get("company_searches", [])}
+        queries += sorted(company_queries)
+    for query in queries:
+        params = {
+            "query": query,
+            "page": 1,
+            "num_pages": 1 if query in company_queries else js.get("pages_per_query", 1),
+            "country": "in",
+            "date_posted": js.get("date_posted", "3days"),
+        }
+        try:
+            for attempt in range(4):  # retry rate limits / temporary errors
+                r = requests.get(urls[0], headers=provider["headers"](key),
+                                 params=params, timeout=60)
+                if r.status_code == 404 and "does not exist" in r.text and len(urls) > 1:
+                    print(f"  endpoint {urls[0]} not found, switching to {urls[1]}")
+                    urls.pop(0)
                     continue
-                job = normalise_job(raw, query)
-                if job["id"] not in seen:
-                    seen.add(job["id"])
-                    jobs.append(job)
+                if r.status_code not in (429, 500, 502, 503, 504):
+                    break
+                wait = int(r.headers.get("Retry-After", 0) or 0) or 5 * (attempt + 1)
+                print(f"  … HTTP {r.status_code}, retrying in {wait}s")
+                time.sleep(wait)
+            if r.status_code != 200:
+                raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+            data = _extract_jobs(r.json())
+        except Exception as e:  # one bad query shouldn't kill the run
+            print(f"::warning::query failed: {query} -> {e}")
+            failures.append(str(e))
             time.sleep(2)
-    total = len(config["cities"]) * len(config["roles"])
+            continue
+        print(f"  {len(data):>3} results  {query}")
+        for raw in data:
+            if _expired(raw):
+                continue
+            job = normalise_job(raw, query)
+            if job["id"] not in seen:
+                seen.add(job["id"])
+                jobs.append(job)
+        time.sleep(2)
+    total = len(queries)
     if failures and len(failures) == total:
         # Every search failed: stop with a red run instead of a misleading "0 jobs" email
         raise SystemExit(f"All {total} job searches failed. First error: {failures[0]}")

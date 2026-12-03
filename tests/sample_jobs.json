@@ -1,35 +1,132 @@
 [
-  {"job_id": "s1", "job_title": "Management Trainee - Marketing", "employer_name": "Titan Company Limited",
-   "job_city": "Bengaluru", "job_state": "Karnataka", "job_is_remote": false,
-   "job_description": "Freshers MBA 2026 batch. Rotations across brand and retail marketing. Work from our Bengaluru office.",
-   "job_apply_link": "https://example.com/titan-mt", "job_publisher": "LinkedIn"},
-  {"job_id": "s2", "job_title": "Associate Product Manager", "employer_name": "Flipkart Internet Private Limited",
-   "job_city": "Bangalore", "job_state": "Karnataka", "job_is_remote": false,
-   "job_description": "0-1 years experience. Work with engineering and design on seller tools.",
-   "job_apply_link": "https://example.com/fk-apm", "job_publisher": "Flipkart Careers",
-   "apply_options": [{"publisher": "Flipkart Careers", "apply_link": "https://flipkart.example/apm", "is_direct": true}]},
-  {"job_id": "s3", "job_title": "Digital Marketing Executive", "employer_name": "Bright Future Consultants",
-   "job_city": "Chennai", "job_state": "Tamil Nadu", "job_is_remote": false,
-   "job_description": "Hiring for our client. Freshers welcome. Registration fee of Rs 2000 applicable.",
-   "job_apply_link": "https://example.com/bfc", "job_publisher": "Indeed"},
-  {"job_id": "s4", "job_title": "Software Engineer - Fresher", "employer_name": "Accenture",
-   "job_city": "Chennai", "job_is_remote": false, "job_description": "Java developers",
-   "job_apply_link": "https://example.com/acn-se", "job_publisher": "Naukri"},
-  {"job_id": "s5", "job_title": "Brand Marketing Associate", "employer_name": "Diageo India",
-   "job_location": "Mumbai, Maharashtra", "job_is_remote": false, "job_description": "Freshers",
-   "job_apply_link": "https://example.com/diageo", "job_publisher": "LinkedIn"},
-  {"job_id": "s6", "job_title": "Business Analyst", "employer_name": "PwC India",
-   "job_city": "Chennai", "job_is_remote": false,
-   "job_description": "Minimum 3 years of experience in consulting.",
-   "job_apply_link": "https://example.com/pwc", "job_publisher": "PwC Careers"},
-  {"job_id": "s7", "job_title": "Associate Consultant", "employer_name": "EY GDS",
-   "job_city": "Bengaluru", "job_is_remote": false,
-   "job_description": "Graduates 2025/2026, 0-1 year. Strategy and transactions team.",
-   "job_apply_link": "https://example.com/ey", "job_publisher": "EY Careers"},
-  {"job_id": "s8", "job_title": "Marketing Associate", "employer_name": "Genpact",
-   "job_location": "Chennai, Hyderabad, Bengaluru", "job_is_remote": false,
-   "job_description": "Freshers", "job_apply_link": "https://example.com/g", "job_publisher": "LinkedIn"},
-  {"job_id": "s9", "job_title": "Growth Associate", "employer_name": "ZS",
-   "job_city": "Bengaluru", "job_is_remote": true, "job_description": "Freshers, remote",
-   "job_apply_link": "https://example.com/zs", "job_publisher": "LinkedIn"}
+ {
+  "job_id": "s1",
+  "job_title": "Management Trainee - Marketing",
+  "employer_name": "Titan Company Limited",
+  "job_city": "Bengaluru",
+  "job_state": "Karnataka",
+  "job_is_remote": false,
+  "job_description": "Freshers MBA 2026 batch. Rotations across brand and retail marketing. Work from our Bengaluru office.",
+  "job_apply_link": "https://example.com/titan-mt",
+  "job_publisher": "LinkedIn"
+ },
+ {
+  "job_id": "s2",
+  "job_title": "Associate Product Manager",
+  "employer_name": "Flipkart Internet Private Limited",
+  "job_city": "Bangalore",
+  "job_state": "Karnataka",
+  "job_is_remote": false,
+  "job_description": "0-1 years experience. Work with engineering and design on seller tools.",
+  "job_apply_link": "https://example.com/fk-apm",
+  "job_publisher": "Flipkart Careers",
+  "apply_options": [
+   {
+    "publisher": "Flipkart Careers",
+    "apply_link": "https://flipkart.example/apm",
+    "is_direct": true
+   }
+  ]
+ },
+ {
+  "job_id": "s3",
+  "job_title": "Digital Marketing Executive",
+  "employer_name": "Bright Future Consultants",
+  "job_city": "Chennai",
+  "job_state": "Tamil Nadu",
+  "job_is_remote": false,
+  "job_description": "Hiring for our client. Freshers welcome. Registration fee of Rs 2000 applicable.",
+  "job_apply_link": "https://example.com/bfc",
+  "job_publisher": "Indeed"
+ },
+ {
+  "job_id": "s4",
+  "job_title": "Software Engineer - Fresher",
+  "employer_name": "Accenture",
+  "job_city": "Chennai",
+  "job_is_remote": false,
+  "job_description": "Java developers",
+  "job_apply_link": "https://example.com/acn-se",
+  "job_publisher": "Naukri"
+ },
+ {
+  "job_id": "s5",
+  "job_title": "Brand Marketing Associate",
+  "employer_name": "Diageo India",
+  "job_location": "Mumbai, Maharashtra",
+  "job_is_remote": false,
+  "job_description": "Freshers",
+  "job_apply_link": "https://example.com/diageo",
+  "job_publisher": "LinkedIn"
+ },
+ {
+  "job_id": "s6",
+  "job_title": "Business Analyst",
+  "employer_name": "PwC India",
+  "job_city": "Chennai",
+  "job_is_remote": false,
+  "job_description": "Minimum 3 years of experience in consulting.",
+  "job_apply_link": "https://example.com/pwc",
+  "job_publisher": "PwC Careers"
+ },
+ {
+  "job_id": "s7",
+  "job_title": "Associate Consultant",
+  "employer_name": "EY GDS",
+  "job_city": "Bengaluru",
+  "job_is_remote": false,
+  "job_description": "Graduates 2025/2026, 0-1 year. Strategy and transactions team.",
+  "job_apply_link": "https://example.com/ey",
+  "job_publisher": "EY Careers"
+ },
+ {
+  "job_id": "s8",
+  "job_title": "Marketing Associate",
+  "employer_name": "Genpact",
+  "job_location": "Chennai, Hyderabad, Bengaluru",
+  "job_is_remote": false,
+  "job_description": "Freshers",
+  "job_apply_link": "https://example.com/g",
+  "job_publisher": "LinkedIn"
+ },
+ {
+  "job_id": "s9",
+  "job_title": "Growth Associate",
+  "employer_name": "ZS",
+  "job_city": "Bengaluru",
+  "job_is_remote": true,
+  "job_description": "Freshers, remote",
+  "job_apply_link": "https://example.com/zs",
+  "job_publisher": "LinkedIn"
+ },
+ {
+  "job_id": "s10",
+  "job_title": "Associate - Customer Success",
+  "employer_name": "Freshworks",
+  "job_city": "Chennai",
+  "job_is_remote": false,
+  "job_description": "1-2 years in a customer facing role. Strategy and ops for SMB accounts.",
+  "job_apply_link": "https://example.com/fw",
+  "job_publisher": "LinkedIn"
+ },
+ {
+  "job_id": "s11",
+  "job_title": "Brand Marketing Associate",
+  "employer_name": "Diageo India",
+  "job_city": "Bengaluru",
+  "job_is_remote": false,
+  "job_description": "Freshers. Brand marketing for premium portfolio.",
+  "job_apply_link": "https://example.com/dg",
+  "job_publisher": "Diageo Careers"
+ },
+ {
+  "job_id": "s12",
+  "job_title": "Product Analyst",
+  "employer_name": "Synchrony",
+  "job_city": "Chennai",
+  "job_is_remote": false,
+  "job_description": "Freshers 2026. Work with product teams on analytics. Our client is not involved.",
+  "job_apply_link": "https://example.com/sy",
+  "job_publisher": "Synchrony Careers"
+ }
 ]

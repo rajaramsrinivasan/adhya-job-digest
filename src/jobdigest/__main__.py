@@ -8,7 +8,8 @@ from pathlib import Path
 import yaml
 
 from .companies import CompanyList
-from .digest import build_html, send_email
+from .digest import build_group_html, group_of, send_email, slug
+from .pages import build_page, update_store
 from .filters import rule_filter
 from .review import ClaudeReviewer, MockReviewer, decide
 
@@ -102,19 +103,46 @@ def main():
                     "category", "experience", "details"])
         w.writerows(log_rows)
 
-    print("4) Digest")
-    html = build_html(final, now.strftime("%a %d %b %Y"), stats)
-    out = ROOT / "digests" / f"{today}.html"
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(html)
-    print(f"   saved {out.relative_to(ROOT)}")
+    print("4) Digests (one per role group) + jobs page")
+    groups = config["groups"]
+    dcfg = config["digest"]
+    pages_url = dcfg.get("pages_url", "")
+    by_group = {g["name"]: [] for g in groups}
+    for j in final:
+        by_group[group_of(j, groups)["name"]].append(j)
+    date_str = now.strftime("%a %d %b %Y")
+    emails = []
+    for g in groups:
+        jobs_g = by_group[g["name"]]
+        if not jobs_g:
+            continue
+        html = build_group_html(g, jobs_g, date_str, stats, pages_url)
+        (ROOT / "digests").mkdir(exist_ok=True)
+        (ROOT / "digests" / f"{today}-{slug(g['name'])}.html").write_text(html)
+        subject = f"{dcfg['subject_prefix']} · {g['name']} · {len(jobs_g)} new · {now.strftime('%d %b')}"
+        emails.append((subject, html))
+    if not emails:  # still send one note so you know it ran
+        g = {"name": "No new matches today", "color": "#6b7280", "categories": []}
+        emails.append((f"{dcfg['subject_prefix']} · 0 new · {now.strftime('%d %b')}",
+                       build_group_html(g, [], date_str, stats, pages_url)))
+    print("   " + "; ".join(f"{g}: {len(v)}" for g, v in by_group.items()))
+
+    store_path = ROOT / "data" / "jobs.json"
+    if args.dry_run:
+        import tempfile
+        store_path = Path(tempfile.mkdtemp()) / "jobs.json"
+        if (ROOT / "data" / "jobs.json").exists():
+            store_path.write_text((ROOT / "data" / "jobs.json").read_text())
+    store = update_store(store_path, final, groups, today, dcfg.get("keep_on_page_days", 45))
+    build_page(store, groups, today, ROOT / "docs")
+    print(f"   jobs page: {len(store)} jobs -> docs/index.html")
 
     if args.dry_run:
-        print("   dry run: no email sent, seen list unchanged")
+        print(f"   dry run: {len(emails)} email(s) built, not sent; seen list unchanged")
         return
-    subject = f"{config['digest']['subject_prefix']} · {len(final)} new · {now.strftime('%d %b')}"
-    send_email(subject, html)
-    print("   email sent")
+    for subject, html in emails:
+        send_email(subject, html)
+        print(f"   sent: {subject}")
     # Mark everything we looked at as seen, so tomorrow only has fresh posts
     # (jobs over the daily AI cap stay unseen and get reviewed tomorrow)
     leftover = {j["id"] for j in kept[cap:]}

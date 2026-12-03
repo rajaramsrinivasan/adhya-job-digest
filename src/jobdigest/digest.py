@@ -1,66 +1,108 @@
-"""Build the HTML digest and send it by Gmail."""
+"""Build the per-role-group HTML emails (mobile-first) and send them by Gmail."""
 import html
 import os
+import re
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 TAGS = {
-    "recognised": ("✅ Recognised women-friendly employer", "#1b7f3b", "#e8f5ec"),
-    "vetted": ("🟡 Reputable company (AI-vetted)", "#8a6100", "#fff6dc"),
-    "unverified": ("⚪ Unverified company", "#555", "#eee"),
+    "recognised": ("✅ Women-friendly employer", "#0f5132", "#d1e7dd"),
+    "vetted": ("🟡 Reputable company", "#664d03", "#fff3cd"),
+    "unverified": ("⚪ Unverified", "#41464b", "#e2e3e5"),
 }
-ORDER = ["Management Trainee", "Marketing", "Product", "Consulting",
-         "Strategy & Ops", "Other business"]
+FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 
 
 def _esc(s) -> str:
     return html.escape(str(s or ""))
 
 
-def _card(j: dict) -> str:
-    label, fg, bg = TAGS[j["tag"]]
+def slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def group_of(job: dict, groups: list[dict]) -> dict:
+    cat = job["ai"].get("role_category", "Other business")
+    for g in groups:
+        if cat in g["categories"]:
+            return g
+    return groups[-1]
+
+
+def _chip(text, fg="#374151", bg="#f1f3f5") -> str:
+    return (f'<span style="display:inline-block;font-size:12px;line-height:18px;padding:3px 9px;'
+            f'margin:0 6px 6px 0;border-radius:999px;color:{fg};background:{bg};'
+            f'white-space:nowrap">{text}</span>')
+
+
+def _card(j: dict, color: str) -> str:
     ai = j["ai"]
-    listed = f" · on {j['listed_as']} list" if j.get("listed_as") else ""
+    label, fg, bg = TAGS[j["tag"]]
+    if j.get("listed_as"):
+        label += f" · {_esc(j['listed_as'])}"
+    chips = _chip(f"📍 {_esc(j['city'])}") + _chip(f"🎓 {_esc(ai.get('experience_text'))}")
+    chips += _chip(f"★ Fit {_esc(ai.get('fit_score'))}/10", "#1d4ed8", "#e7efff")
+    chips += _chip(label, fg, bg)
+    if j.get("stretch"):
+        chips += _chip("↗ Stretch · asks 1–2 yrs", "#9a3412", "#ffedd5")
     flags = ai.get("red_flags") or []
-    flag_html = (f'<div style="color:#a33;font-size:12px;margin-top:4px">⚠ {_esc(", ".join(flags))}</div>'
-                 if flags else "")
+    flag_html = ""
+    if flags:
+        flag_html = (f'<div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:#fff8f1;'
+                     f'color:#9a3412;font-size:13px;line-height:1.45">⚠️ <b>Check before applying:</b> '
+                     f'{_esc("; ".join(flags))}</div>')
     return f"""
-<div style="border:1px solid #e3e3e3;border-radius:10px;padding:14px 16px;margin:0 0 12px">
-  <div style="font-size:16px;font-weight:600;color:#111">{_esc(j['title'])}</div>
-  <div style="font-size:14px;color:#333;margin:2px 0 6px">{_esc(j['company'])} · {_esc(j['city'])}
-    · {_esc(ai.get('experience_text'))} · fit {_esc(ai.get('fit_score'))}/10</div>
-  <span style="display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;
-    color:{fg};background:{bg}">{label}{_esc(listed)}</span>
-  <div style="font-size:14px;color:#222;margin-top:8px;line-height:1.45">{_esc(ai.get('summary'))}</div>
+<div style="background:#ffffff;border:1px solid #e5e7eb;border-left:5px solid {color};border-radius:12px;
+  padding:16px 16px 18px;margin:0 0 14px">
+  <div style="font-size:17px;line-height:1.3;font-weight:700;color:#111827">{_esc(j['title'])}</div>
+  <div style="font-size:14px;color:#4b5563;margin:4px 0 10px;font-weight:600">{_esc(j['company'])}</div>
+  <div>{chips}</div>
+  <div style="font-size:14px;line-height:1.55;color:#1f2937;margin-top:6px">{_esc(ai.get('summary'))}</div>
   {flag_html}
-  <div style="margin-top:10px"><a href="{_esc(j['apply_link'])}"
-    style="background:#1a56db;color:#fff;text-decoration:none;padding:7px 14px;border-radius:6px;
-    font-size:13px">Apply →</a>
-    <span style="font-size:12px;color:#888;margin-left:8px">via {_esc(j['publisher'])}</span></div>
+  <a href="{_esc(j['apply_link'])}" style="display:block;margin-top:14px;background:{color};color:#ffffff;
+    text-decoration:none;text-align:center;font-weight:700;font-size:15px;padding:12px 16px;
+    border-radius:10px">Apply now →</a>
+  <div style="text-align:center;font-size:12px;color:#9ca3af;margin-top:6px">via {_esc(j['publisher'])}</div>
 </div>"""
 
 
-def build_html(jobs: list[dict], date_str: str, stats: dict) -> str:
-    groups = {}
-    for j in sorted(jobs, key=lambda x: (x["tag"] != "recognised", -int(x["ai"].get("fit_score", 0)))):
-        groups.setdefault(j["ai"].get("role_category", "Other business"), []).append(j)
-    body = ""
-    for cat in ORDER + [c for c in groups if c not in ORDER]:
-        if cat in groups:
-            body += f'<h3 style="font-size:15px;color:#555;margin:22px 0 10px">{_esc(cat)} ({len(groups[cat])})</h3>'
-            body += "".join(_card(j) for j in groups[cat])
-    if not jobs:
-        body = '<p style="color:#555">No new matching jobs today. The search ran normally — check back tomorrow.</p>'
-    return f"""<!doctype html><html><body style="margin:0;background:#f6f7f9">
-<div style="max-width:640px;margin:0 auto;padding:20px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif">
-  <h2 style="margin:0 0 4px;font-size:20px">Fresher jobs · Chennai &amp; Bengaluru</h2>
-  <div style="color:#666;font-size:13px;margin-bottom:8px">{_esc(date_str)} · {len(jobs)} new jobs ·
-    scanned {stats.get('fetched', 0)}, AI-reviewed {stats.get('reviewed', 0)}</div>
+def build_group_html(group: dict, jobs: list[dict], date_str: str, stats: dict, pages_url: str) -> str:
+    color = group["color"]
+    jobs = sorted(jobs, key=lambda x: (x["tag"] != "recognised", bool(x.get("stretch")),
+                                       -int(x["ai"].get("fit_score", 0) or 0)))
+    n_che = sum(1 for j in jobs if j["city"] == "Chennai")
+    n_blr = len(jobs) - n_che
+    n_rec = sum(1 for j in jobs if j["tag"] == "recognised")
+    body = "".join(_card(j, color) for j in jobs) or (
+        '<div style="background:#fff;border-radius:12px;padding:20px;color:#4b5563;font-size:15px">'
+        'No new matching jobs today. The search ran normally — check back tomorrow.</div>')
+    page_btn = (f'<a href="{_esc(pages_url)}#{slug(group["name"])}" style="display:inline-block;margin-top:14px;'
+                f'background:rgba(255,255,255,.18);color:#fff;text-decoration:none;font-weight:600;'
+                f'font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45)">'
+                f'See all open jobs on the web →</a>') if pages_url else ""
+    return f"""<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
+<style>@media (max-width:480px){{.wrap{{padding:10px !important}} .hero{{padding:20px 16px !important}}}}</style>
+</head>
+<body style="margin:0;padding:0;background:#eef0f5">
+<div class="wrap" style="max-width:600px;margin:0 auto;padding:18px;font-family:{FONT}">
+  <div class="hero" style="background:{color};border-radius:16px;padding:24px 22px;color:#ffffff;margin-bottom:16px">
+    <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85">
+      Fresher jobs · Chennai &amp; Bengaluru</div>
+    <div style="font-size:24px;font-weight:800;line-height:1.2;margin-top:6px">{_esc(group['name'])}</div>
+    <div style="font-size:14px;margin-top:8px;opacity:.95">{_esc(date_str)} · <b>{len(jobs)} new</b>
+      · Chennai {n_che} · Bengaluru {n_blr} · ✅ {n_rec}</div>
+    {page_btn}
+  </div>
   {body}
-  <p style="color:#999;font-size:11px;margin-top:24px">Women-friendly tags use the Avtar &amp; Seramount BCWI 2026
-  and Great Place to Work Best Workplaces for Women 2026 lists, plus an AI check. Always verify the employer
-  (Glassdoor/AmbitionBox reviews) before applying, and never pay a fee to apply.</p>
+  <div style="font-size:11px;line-height:1.5;color:#6b7280;text-align:center;padding:12px 8px 24px">
+    Scanned {stats.get('fetched', 0)} postings, AI-reviewed {stats.get('reviewed', 0)} today.<br>
+    ✅ = on the Avtar &amp; Seramount BCWI 2026 or GPTW Best Workplaces for Women 2026 list.
+    🟡 = reputable company checked by AI. Always check reviews (Glassdoor/AmbitionBox) before
+    applying, and never pay a fee to apply.
+  </div>
 </div></body></html>"""
 
 
