@@ -6,14 +6,14 @@ import requests
 
 PROVIDERS = {
     "rapidapi": {
-        "url": "https://jsearch.p.rapidapi.com/search",
+        "urls": ["https://jsearch.p.rapidapi.com/search-v2", "https://jsearch.p.rapidapi.com/search"],
         "headers": lambda key: {
             "X-RapidAPI-Key": key,
             "X-RapidAPI-Host": "jsearch.p.rapidapi.com",
         },
     },
     "openwebninja": {
-        "url": "https://api.openwebninja.com/jsearch/search",
+        "urls": ["https://api.openwebninja.com/jsearch/search-v2", "https://api.openwebninja.com/jsearch/search"],
         "headers": lambda key: {"x-api-key": key},
     },
 }
@@ -50,6 +50,7 @@ def fetch_jobs(config: dict) -> list[dict]:
     js = config["jsearch"]
     provider = PROVIDERS[js.get("provider", "rapidapi")]
     key = os.environ["JSEARCH_API_KEY"]
+    urls = list(provider["urls"])  # newest endpoint first; drop any that 404
     jobs, seen, failures = [], set(), []
     for city in config["cities"]:
         for role in config["roles"]:
@@ -63,8 +64,12 @@ def fetch_jobs(config: dict) -> list[dict]:
             }
             try:
                 for attempt in range(4):  # retry rate limits / temporary errors
-                    r = requests.get(provider["url"], headers=provider["headers"](key),
+                    r = requests.get(urls[0], headers=provider["headers"](key),
                                      params=params, timeout=60)
+                    if r.status_code == 404 and "does not exist" in r.text and len(urls) > 1:
+                        print(f"  endpoint {urls[0]} not found, switching to {urls[1]}")
+                        urls.pop(0)
+                        continue
                     if r.status_code not in (429, 500, 502, 503, 504):
                         break
                     wait = int(r.headers.get("Retry-After", 0) or 0) or 5 * (attempt + 1)
