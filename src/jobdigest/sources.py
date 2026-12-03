@@ -50,7 +50,7 @@ def fetch_jobs(config: dict) -> list[dict]:
     js = config["jsearch"]
     provider = PROVIDERS[js.get("provider", "rapidapi")]
     key = os.environ["JSEARCH_API_KEY"]
-    jobs, seen = [], set()
+    jobs, seen, failures = [], set(), []
     for city in config["cities"]:
         for role in config["roles"]:
             query = f"{role} jobs in {city}"
@@ -64,10 +64,12 @@ def fetch_jobs(config: dict) -> list[dict]:
             try:
                 r = requests.get(provider["url"], headers=provider["headers"](key),
                                  params=params, timeout=40)
-                r.raise_for_status()
-                data = r.json().get("data") or []
+                if r.status_code != 200:
+                    raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+                data = _extract_jobs(r.json())
             except Exception as e:  # one bad query shouldn't kill the run
                 print(f"  ! query failed: {query} -> {e}")
+                failures.append(str(e))
                 continue
             print(f"  {len(data):>3} results  {query}")
             for raw in data:
@@ -76,4 +78,18 @@ def fetch_jobs(config: dict) -> list[dict]:
                     seen.add(job["id"])
                     jobs.append(job)
             time.sleep(1)
+    total = len(config["cities"]) * len(config["roles"])
+    if failures and len(failures) == total:
+        # Every search failed: stop with a red run instead of a misleading "0 jobs" email
+        raise SystemExit(f"All {total} job searches failed. First error: {failures[0]}")
     return jobs
+
+
+def _extract_jobs(payload) -> list[dict]:
+    """JSearch versions differ: data can be a list, or an object holding a 'jobs' list."""
+    data = payload.get("data", payload) if isinstance(payload, dict) else payload
+    if isinstance(data, dict):
+        data = data.get("jobs") or data.get("results") or data.get("data") or []
+    if not isinstance(data, list):
+        raise RuntimeError(f"Unexpected response shape: {str(payload)[:300]}")
+    return data
