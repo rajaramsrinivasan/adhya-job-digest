@@ -1,0 +1,199 @@
+# Recognised women-friendly employers.
+# Sources (refresh once a year):
+#   - Avtar & Seramount "Best Companies for Women in India" 2026 (BCWI)
+#       https://www.avtarcc.com/enrich/best-companies-for-women-in-india-bcwi/
+#   - Great Place to Work India "India's Best Workplaces for Women" 2026
+#       https://www.greatplacetowork.in/?p=73150
+#
+# Format: one company per line. Optional aliases after "|" (comma separated)
+# help match how job sites write the name. Add your own anytime.
+
+avtar_bcwi_2026:
+  - Accenture
+  - AXA XL
+  - Barclays
+  - EY | ernst & young, ey gds
+  - HDFC Life
+  - Lear Corporation | lear
+  - Procter & Gamble | p&g, procter and gamble
+  - Tech Mahindra
+  - TVS Motor
+  - Vedanta | cairn oil & gas, cairn
+  - EPAM Systems | epam
+  - Genpact
+  - HCLTech | hcl technologies, hcl tech
+  - KPMG
+  - Larsen & Toubro | l&t, larsen and toubro, ltimindtree
+  - Legrand
+  - Mastercard
+  - ZS Associates | zs
+  - Boehringer Ingelheim
+  - Grundfos
+  - Mahindra Teqo
+  - Welspun
+  - Zuci Systems
+
+gptw_women_2026:
+  - Accenture
+  - Edelweiss Life Insurance | edelweiss tokio, edelweiss life
+  - H&R Block | h & r block, h and r block
+  - Harrisons Malayalam
+  - Hilton
+  - Marriott
+  - Midland Credit Management | encore capital
+  - Reliance Retail
+  - Sagility
+  - Synchrony
+  - AGS Health
+  - Akamai
+  - Allianz Partners
+  - Axis Max Life Insurance | max life
+  - Broadridge
+  - Canara HSBC Life
+  - Capgemini
+  - Cisco
+  - Compass Group
+  - Digitide
+  - Experian
+  - Firstsource
+  - Flipkart | cleartrip
+  - FNF India | fidelity national financial
+  - Fractal Analytics | fractal
+  - Generali Central Insurance
+  - HashedIn
+  - HDFC Life
+  - IIFL Finance | iifl
+  - Impetus Technologies
+  - InterContinental Hotels Group | ihg
+  - ISS Facility Services
+  - Kaar Technologies
+  - Cloudnine | kids clinic india
+  - Lifestyle International | lifestyle stores
+  - Lloyds Technology Centre | lloyds banking group
+  - Max Healthcare
+  - NatWest Group | natwest
+  - PNB MetLife | metlife
+  - Pramerica Life Insurance
+  - Property Solutions India
+  - PwC | pricewaterhousecoopers
+  - Salesforce
+  - Schneider Electric
+  - Tata AIA Life | tata aia
+  - Ujjivan Small Finance Bank | ujjivan
+  - United Foodbrands | barbeque nation
+  - Uno Minda
+  - Virtusa
+  - Zensar Technologies | zensar
+  - Admiral Solutions | admiral
+  - Ascendion
+  - Aspire Systems
+  - AstraZeneca
+  - BA Call Center India | british airways
+  - Bhima Gold | bhima jewellers
+  - Bread Financial
+  - Coats India | coats
+  - DHL
+  - Diageo India | diageo, united spirits
+  - Ericsson
+  - FedEx
+  - First American
+  - Gallagher
+  - General Mills
+  - Hapag-Lloyd
+  - HP | hp inc
+  - IndiaFirst Life Insurance | indiafirst life
+  - Integra Software Services
+  - Jade Global
+  - JLL | jones lang lasalle
+  - Joyson Anand Abhishek Safety Systems
+  - Kokilaben Dhirubhai Ambani Hospital
+  - Kushals Fashion Jewellery | kushal's
+  - Leela Palaces Hotels & Resorts | the leela, leela palaces
+  - Lucas TVS
+  - Marsh McLennan | marsh, mercer, oliver wyman
+  - MassMutual
+  - Motilal Oswal
+  - Muthoot Fincorp
+  - Navitasys
+  - Novartis
+  - Oberoi Realty
+  - Orkla India | mtr foods, eastern condiments
+  - OSB India
+  - Piramal Finance
+  - Rainbow Children's Medicare | rainbow children's hospital
+  - Restaurant Brands Asia | burger king india
+  - S&P Global | s and p global
+  - Senco Gold
+  - Shoppers Stop
+  - Smollan
+  - Kauvery Hospital | sri kauvery medical care
+  - Sutherland
+  - Titan Company | titan, tanishq
+  - Volkswagen Group Digital Solutions
+  - Voya Global Services | voya
+  - Wizzmoni Financial Services
+  - YASH Technologies
+  - Athulya Assisted Living
+  - Cloudera
+  - Probus Insurance Broker
+  - Reflections Info Systems
+  - Savencia
+  - Tablespace Technologies | tablespace
+  - VAHDAM India | vahdam
+  - Acuiti Labs
+  - adesso India
+  - BCD Travel
+  - Biogen
+  - Brigade Hospitality | brigade group
+  - Chalet Hotels
+  - Genesys
+  - HCL Healthcare
+  - Krones
+  - Mindspace Business Parks REIT
+  - Pearl Academy
+  - Precisely Software
+  - Randstad India | randstad
+  - Savills
+  - Serentica Renewables
+  - Sterlite Electric
+  - STT Global Data Centres
+  - Soliton Technologies
+  - Toast
+  - UPES
+  - Verisk
+  - Vestian
+  - WeWork India
+  - WWT India | world wide technology
+  - ABC Consultants
+  - Acquia
+  - Acuite Ratings & Research | acuite
+  - Assurant
+  - Awfis
+  - CDK Global
+  - Celestica
+  - CME India | cme group
+  - CrowdStrike
+  - Deltek
+  - Demandbase
+  - Dr. B. Lal Clinical Laboratory | dr b lal
+  - ELCA Cosmetics | estee lauder
+  - FE fundinfo
+  - FinacPlus
+  - Gera Developments
+  - Insight Direct India
+  - JoulestoWatts
+  - Michael Page
+  - MiQ Digital | miq
+  - NashTech
+  - Primus Partners
+  - RIA Advisory
+  - Sanctum Wealth
+  - Sentiss Pharma
+  - ThinkPalm Technologies | thinkpalm
+  - Varthana Finance | varthana
+  - Version 1
+  - WinWire Technologies
+  - Yamaha Motor Solutions
+
+# Add your own trusted employers here (e.g. companies you personally know)
+my_additions: []

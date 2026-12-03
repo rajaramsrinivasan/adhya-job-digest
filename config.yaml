@@ -1,0 +1,76 @@
+# ------------------------------------------------------------------
+# Job Digest settings — edit freely, no code changes needed.
+# ------------------------------------------------------------------
+
+# Cities: a job is kept ONLY if its location matches one of these
+# and mentions no other city.
+cities:
+  Chennai: ["chennai", "madras"]
+  Bengaluru: ["bengaluru", "bangalore", "banglore"]
+
+# Search phrases. Each one is run once per city ("<role> jobs in <city>").
+# 10 roles x 2 cities = 20 API requests a day (~600 a month).
+roles:
+  - management trainee
+  - marketing executive fresher
+  - digital marketing associate fresher
+  - associate product manager
+  - product analyst fresher
+  - business analyst fresher
+  - associate consultant fresher
+  - strategy analyst
+  - growth associate
+  - business operations associate
+
+# Job API (JSearch = Google for Jobs: LinkedIn, Indeed, Glassdoor, Naukri, career pages)
+jsearch:
+  provider: rapidapi        # "rapidapi" or "openwebninja"
+  date_posted: 3days        # all | today | 3days | week | month (dedup stops repeats)
+  pages_per_query: 1        # 1 page = ~10 jobs
+
+# AI review (Claude)
+ai:
+  model: claude-haiku-5-5   # cheap + fast; switch to claude-sonnet-5-5 for sharper judgement
+  max_jobs_per_run: 120     # cost cap per day
+  min_fit_score: 6          # 1-10; jobs below this are left out of the digest
+
+# Women-safety rule:
+#   listed_plus_vetted = keep recognised-list companies + well-known
+#                        employers the AI vets; drop unknown/risky ones
+#   listed_only        = recognised-list companies only
+#   tag_only           = keep everything, just show the tag
+safety_mode: listed_plus_vetted
+
+work_mode: office_only      # office_only | office_or_hybrid
+
+# Words in a TITLE that mean "not for us" (technical / unwanted roles)
+exclude_title_words:
+  - developer
+  - engineer
+  - sde
+  - software
+  - devops
+  - tester
+  - qa
+  - java
+  - python
+  - .net
+  - full stack
+  - data engineer
+  - telecaller
+  - tele caller
+  - voice process
+  - bpo
+  - field sales
+  - insurance advisor
+  - agency
+  - nurse
+  - driver
+  - senior
+  - lead
+  - head of
+  - director
+
+digest:
+  subject_prefix: "Daily Job Digest"
+  timezone: Asia/Kolkata

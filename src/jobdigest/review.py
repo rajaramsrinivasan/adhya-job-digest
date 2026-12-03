@@ -1,0 +1,120 @@
+"""AI review of each job with Claude: role fit, experience, location, safety, summary."""
+import json
+import os
+import re
+
+SYSTEM = """You screen job posts for a fresh graduate (0-1 year experience) who is a woman,
+looking for NON-TECHNICAL early-career roles in Chennai or Bengaluru only.
+
+Target roles: Marketing (brand, digital, content, performance, product marketing),
+Management Trainee / Graduate programmes, Management / Strategy Consulting (analyst/associate),
+Product Management (APM, product analyst, product ops), and emerging business roles
+(growth, business operations, strategy, BizOps, chief-of-staff office, partnerships,
+customer success, market research, business analyst on the business side).
+
+NOT wanted: software/engineering/IT/coding roles, pure field sales, telecalling, BPO voice,
+insurance agency, commission-only, roles needing 2+ years, unpaid internships.
+
+Reply with ONLY a JSON object, no other text:
+{
+ "role_fit": true/false,
+ "role_category": "Marketing" | "Management Trainee" | "Consulting" | "Product" | "Strategy & Ops" | "Other business" | "Not a fit",
+ "experience_ok": true/false,          // fresher or up to 1 year acceptable
+ "experience_text": "e.g. 0-1 years / Freshers / not stated",
+ "location_ok": true/false,            // based in Chennai or Bengaluru ONLY, no transfer to other cities
+ "work_mode": "office" | "hybrid" | "remote" | "unclear",
+ "company_standing": "well_known" | "established" | "unknown" | "risky",
+   // well_known = large reputable brand/MNC/listed company/top startup;
+   // established = genuine mid-size firm with clear identity;
+   // unknown = can't tell / tiny / vague;
+   // risky = staffing middleman hiding the employer, MLM, fees, vague "client of ours"
+ "red_flags": ["short phrases, e.g. 'asks for registration fee', 'night shift', 'field travel 80%'"],
+ "fit_score": 1-10,                    // how good this is for the candidate overall
+ "summary": "2 short sentences: what the job is and why it's interesting"
+}"""
+
+
+def _prompt(job: dict, listed: bool) -> str:
+    return (
+        f"Title: {job['title']}\nCompany: {job['company']}\n"
+        f"Company website: {job['company_site'] or 'n/a'}\n"
+        f"Location: {job['location']}\nPosted via: {job['publisher']}\n"
+        f"On recognised women-friendly employer list: {'YES' if listed else 'no'}\n\n"
+        f"Description:\n{job['description'][:6000]}"
+    )
+
+
+def _parse(text: str) -> dict:
+    m = re.search(r"\{.*\}", text, re.S)
+    return json.loads(m.group(0)) if m else {}
+
+
+class ClaudeReviewer:
+    def __init__(self, model: str):
+        import anthropic
+        self.client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+        self.model = model
+
+    def review(self, job: dict, listed: bool) -> dict:
+        msg = self.client.messages.create(
+            model=self.model,
+            max_tokens=500,
+            system=SYSTEM,
+            messages=[{"role": "user", "content": _prompt(job, listed)}],
+        )
+        return _parse(msg.content[0].text)
+
+
+class MockReviewer:
+    """Offline stand-in used by tests and --mock-ai (no tokens spent)."""
+
+    def review(self, job: dict, listed: bool) -> dict:
+        t = (job["title"] + " " + job["description"]).lower()
+        cat = ("Marketing" if "marketing" in t else "Management Trainee" if "trainee" in t
+               else "Product" if "product" in t else "Consulting" if "consult" in t
+               else "Strategy & Ops")
+        risky = "registration fee" in t or "our client" in t
+        return {
+            "role_fit": True, "role_category": cat, "experience_ok": True,
+            "experience_text": "Freshers", "location_ok": True,
+            "work_mode": "hybrid" if "hybrid" in t else "office",
+            "company_standing": "risky" if risky else ("well_known" if listed else "unknown"),
+            "red_flags": ["asks for registration fee"] if risky else [],
+            "fit_score": 8 if listed else 6,
+            "summary": f"{job['title']} at {job['company']}. (mock summary)",
+        }
+
+
+def decide(job: dict, ai: dict, config: dict) -> tuple[bool, str]:
+    """Apply the user's rules to the AI verdict. Returns (keep, reason/tag)."""
+    if not ai:
+        return False, "AI reply unreadable"
+    if not ai.get("role_fit"):
+        return False, "role not a fit"
+    if not ai.get("experience_ok"):
+        return False, "needs more experience"
+    if not ai.get("location_ok"):
+        return False, "location"
+    mode = ai.get("work_mode", "unclear")
+    if config.get("work_mode") == "office_only" and mode in ("hybrid", "remote"):
+        return False, f"work mode {mode}"
+    if ai.get("fit_score", 0) < config["ai"].get("min_fit_score", 6):
+        return False, "low fit score"
+
+    standing = ai.get("company_standing", "unknown")
+    flags = ai.get("red_flags") or []
+    safety = config.get("safety_mode", "listed_plus_vetted")
+    if job.get("listed_as"):
+        tag = "recognised"
+    elif standing in ("well_known", "established") and not flags:
+        tag = "vetted"
+    else:
+        tag = "unverified"
+
+    if safety == "listed_only" and tag != "recognised":
+        return False, "not on recognised list"
+    if safety == "listed_plus_vetted" and tag == "unverified":
+        return False, f"company {standing}" + (f" / {flags[0]}" if flags else "")
+    if standing == "risky" and safety != "tag_only":
+        return False, "risky company"
+    return True, tag

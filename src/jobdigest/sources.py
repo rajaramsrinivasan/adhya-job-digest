@@ -1,0 +1,79 @@
+"""Fetch jobs from JSearch (Google for Jobs aggregator)."""
+import os
+import time
+
+import requests
+
+PROVIDERS = {
+    "rapidapi": {
+        "url": "https://jsearch.p.rapidapi.com/search",
+        "headers": lambda key: {
+            "X-RapidAPI-Key": key,
+            "X-RapidAPI-Host": "jsearch.p.rapidapi.com",
+        },
+    },
+    "openwebninja": {
+        "url": "https://api.openwebninja.com/jsearch/search",
+        "headers": lambda key: {"x-api-key": key},
+    },
+}
+
+
+def _location(job: dict) -> str:
+    parts = [job.get("job_city"), job.get("job_state")]
+    loc = ", ".join(p for p in parts if p)
+    return loc or job.get("job_location") or ""
+
+
+def normalise_job(job: dict, query: str) -> dict:
+    apply_link = job.get("job_apply_link") or ""
+    for opt in job.get("apply_options") or []:
+        if opt.get("is_direct") and opt.get("apply_link"):
+            apply_link = opt["apply_link"]  # prefer the company's own page
+            break
+    return {
+        "id": job.get("job_id") or apply_link or f"{job.get('employer_name')}|{job.get('job_title')}",
+        "title": (job.get("job_title") or "").strip(),
+        "company": (job.get("employer_name") or "").strip(),
+        "company_site": job.get("employer_website") or "",
+        "location": _location(job),
+        "is_remote": bool(job.get("job_is_remote")),
+        "description": job.get("job_description") or "",
+        "apply_link": apply_link,
+        "publisher": job.get("job_publisher") or "",
+        "posted": job.get("job_posted_at_datetime_utc") or job.get("job_posted_at") or "",
+        "query": query,
+    }
+
+
+def fetch_jobs(config: dict) -> list[dict]:
+    js = config["jsearch"]
+    provider = PROVIDERS[js.get("provider", "rapidapi")]
+    key = os.environ["JSEARCH_API_KEY"]
+    jobs, seen = [], set()
+    for city in config["cities"]:
+        for role in config["roles"]:
+            query = f"{role} jobs in {city}"
+            params = {
+                "query": query,
+                "page": 1,
+                "num_pages": js.get("pages_per_query", 1),
+                "country": "in",
+                "date_posted": js.get("date_posted", "3days"),
+            }
+            try:
+                r = requests.get(provider["url"], headers=provider["headers"](key),
+                                 params=params, timeout=40)
+                r.raise_for_status()
+                data = r.json().get("data") or []
+            except Exception as e:  # one bad query shouldn't kill the run
+                print(f"  ! query failed: {query} -> {e}")
+                continue
+            print(f"  {len(data):>3} results  {query}")
+            for raw in data:
+                job = normalise_job(raw, query)
+                if job["id"] not in seen:
+                    seen.add(job["id"])
+                    jobs.append(job)
+            time.sleep(1)
+    return jobs
