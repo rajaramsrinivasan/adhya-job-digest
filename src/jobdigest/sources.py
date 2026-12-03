@@ -62,14 +62,21 @@ def fetch_jobs(config: dict) -> list[dict]:
                 "date_posted": js.get("date_posted", "3days"),
             }
             try:
-                r = requests.get(provider["url"], headers=provider["headers"](key),
-                                 params=params, timeout=40)
+                for attempt in range(4):  # retry rate limits / temporary errors
+                    r = requests.get(provider["url"], headers=provider["headers"](key),
+                                     params=params, timeout=60)
+                    if r.status_code not in (429, 500, 502, 503, 504):
+                        break
+                    wait = int(r.headers.get("Retry-After", 0) or 0) or 5 * (attempt + 1)
+                    print(f"  … HTTP {r.status_code}, retrying in {wait}s")
+                    time.sleep(wait)
                 if r.status_code != 200:
                     raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
                 data = _extract_jobs(r.json())
             except Exception as e:  # one bad query shouldn't kill the run
                 print(f"  ! query failed: {query} -> {e}")
                 failures.append(str(e))
+                time.sleep(2)
                 continue
             print(f"  {len(data):>3} results  {query}")
             for raw in data:
@@ -77,7 +84,7 @@ def fetch_jobs(config: dict) -> list[dict]:
                 if job["id"] not in seen:
                     seen.add(job["id"])
                     jobs.append(job)
-            time.sleep(1)
+            time.sleep(2)
     total = len(config["cities"]) * len(config["roles"])
     if failures and len(failures) == total:
         # Every search failed: stop with a red run instead of a misleading "0 jobs" email
