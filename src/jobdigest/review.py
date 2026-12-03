@@ -108,8 +108,8 @@ def decide(job: dict, ai: dict, config: dict) -> tuple[bool, str]:
     safety = config.get("safety_mode", "listed_plus_vetted")
     if job.get("listed_as"):
         tag = "recognised"
-    elif standing in ("well_known", "established") and not flags:
-        tag = "vetted"
+    elif standing in ("well_known", "established"):
+        tag = "vetted"   # minor notes (e.g. thin description) are shown on the card, not a reason to drop
     else:
         tag = "unverified"
 

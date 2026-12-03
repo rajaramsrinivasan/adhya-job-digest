@@ -9,23 +9,27 @@ cities:
   Bengaluru: ["bengaluru", "bangalore", "banglore"]
 
 # Search phrases. Each one is run once per city ("<role> jobs in <city>").
-# 10 roles x 2 cities = 20 API requests a day (~600 a month).
+# 14 roles x 2 cities = 28 API requests a day (~850 a month).
 roles:
   - management trainee
+  - graduate trainee MBA fresher
   - marketing executive fresher
-  - digital marketing associate fresher
+  - brand marketing associate
+  - digital marketing fresher
+  - content marketing associate
   - associate product manager
-  - product analyst fresher
+  - product analyst
   - business analyst fresher
   - associate consultant fresher
-  - strategy analyst
+  - strategy analyst fresher
   - growth associate
-  - business operations associate
+  - market research analyst fresher
+  - customer success associate fresher
 
 # Job API (JSearch = Google for Jobs: LinkedIn, Indeed, Glassdoor, Naukri, career pages)
 jsearch:
   provider: rapidapi        # "rapidapi" or "openwebninja"
-  date_posted: 3days        # all | today | 3days | week | month (dedup stops repeats)
+  date_posted: week          # all | today | 3days | week | month (dedup stops repeats)
   pages_per_query: 1        # 1 page = ~10 jobs
 
 # AI review (Claude)
