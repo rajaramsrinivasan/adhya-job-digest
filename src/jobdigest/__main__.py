@@ -101,4 +101,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException as e:  # show the reason on the GitHub run summary page
+        if not (isinstance(e, SystemExit) and e.code in (0, None)):
+            msg = str(e).replace("\n", " ")[:900] or type(e).__name__
+            print(f"::error title=Job digest failed::{type(e).__name__}: {msg}")
+        raise

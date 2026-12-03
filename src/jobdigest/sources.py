@@ -74,7 +74,7 @@ def fetch_jobs(config: dict) -> list[dict]:
                     raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
                 data = _extract_jobs(r.json())
             except Exception as e:  # one bad query shouldn't kill the run
-                print(f"  ! query failed: {query} -> {e}")
+                print(f"::warning::query failed: {query} -> {e}")
                 failures.append(str(e))
                 time.sleep(2)
                 continue
