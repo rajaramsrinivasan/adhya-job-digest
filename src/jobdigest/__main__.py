@@ -31,6 +31,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="don't email or update seen list")
     ap.add_argument("--sample", help="read jobs from a JSON file instead of the API")
+    ap.add_argument("--mode", choices=["auto", "daily", "deep"], default="auto",
+                    help="deep = all open postings; auto = deep on the configured weekday")
     ap.add_argument("--mock-ai", action="store_true", help="skip Claude (offline testing)")
     args = ap.parse_args()
 
@@ -45,7 +47,10 @@ def main():
         jobs = [normalise_job(j, "sample") for j in json.loads(Path(args.sample).read_text())]
     else:
         from .sources import fetch_jobs
-        jobs = fetch_jobs(config)
+        mode = args.mode
+        if mode == "auto":
+            mode = "deep" if now.weekday() == config["jsearch"].get("deep_scan_weekday", 6) else "daily"
+        jobs = fetch_jobs(config, mode)
     stats = {"fetched": len(jobs)}
 
     seen = load_seen()

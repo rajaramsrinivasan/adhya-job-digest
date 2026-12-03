@@ -29,13 +29,21 @@ roles:
 # Job API (JSearch = Google for Jobs: LinkedIn, Indeed, Glassdoor, Naukri, career pages)
 jsearch:
   provider: rapidapi        # "rapidapi" or "openwebninja"
-  date_posted: week          # all | today | 3days | week | month (dedup stops repeats)
-  pages_per_query: 1        # 1 page = ~10 jobs
+  # Daily run: only fresh posts (seen-list stops repeats)
+  daily:
+    date_posted: 3days      # all | today | 3days | week | month
+    pages_per_query: 1      # 1 page = ~10 jobs -> 28 requests/day
+  # Deep scan: every open posting still accepting applications.
+  # Runs on Sundays and whenever you click "Run workflow".
+  deep:
+    date_posted: all
+    pages_per_query: 3      # ~30 jobs per search -> ~84 requests per deep scan
+  deep_scan_weekday: 6      # 0=Mon ... 6=Sun
 
 # AI review (Claude)
 ai:
   model: claude-haiku-5-5   # cheap + fast; switch to claude-sonnet-5-5 for sharper judgement
-  max_jobs_per_run: 120     # cost cap per day
+  max_jobs_per_run: 200     # cost cap per day
   min_fit_score: 6          # 1-10; jobs below this are left out of the digest
 
 # Women-safety rule:

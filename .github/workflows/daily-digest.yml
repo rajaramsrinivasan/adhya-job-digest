@@ -3,7 +3,13 @@ name: Daily job digest
 on:
   schedule:
     - cron: "0 2 * * *"      # 02:00 UTC = 7:30 AM IST, every day
-  workflow_dispatch: {}       # adds a "Run workflow" button for manual runs
+  workflow_dispatch:          # "Run workflow" button for manual runs
+    inputs:
+      mode:
+        description: "deep = all open postings, daily = last 3 days"
+        type: choice
+        options: [deep, daily]
+        default: deep
 
 permissions:
   contents: write             # lets the job save data/seen_jobs.json back to the repo
@@ -30,7 +36,7 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           DIGEST_TO: ${{ secrets.DIGEST_TO }}
           PYTHONPATH: src
-        run: python -m jobdigest
+        run: python -m jobdigest --mode ${{ github.event.inputs.mode || 'auto' }}
 
       - name: Save seen-jobs list and digest archive
         run: |

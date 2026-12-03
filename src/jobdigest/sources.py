@@ -46,8 +46,21 @@ def normalise_job(job: dict, query: str) -> dict:
     }
 
 
-def fetch_jobs(config: dict) -> list[dict]:
-    js = config["jsearch"]
+def _expired(job: dict) -> bool:
+    """True if the posting's closing date has passed (when the API provides one)."""
+    from datetime import datetime, timezone
+    raw = job.get("job_offer_expiration_datetime_utc") or job.get("job_expiration_datetime_utc")
+    if not raw:
+        return False
+    try:
+        return datetime.fromisoformat(str(raw).replace("Z", "+00:00")) < datetime.now(timezone.utc)
+    except ValueError:
+        return False
+
+
+def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
+    js = {**config["jsearch"], **config["jsearch"].get(mode, {})}
+    print(f"  mode: {mode} (date_posted={js.get('date_posted')}, pages={js.get('pages_per_query')})")
     provider = PROVIDERS[js.get("provider", "rapidapi")]
     key = os.environ["JSEARCH_API_KEY"]
     urls = list(provider["urls"])  # newest endpoint first; drop any that 404
@@ -85,6 +98,8 @@ def fetch_jobs(config: dict) -> list[dict]:
                 continue
             print(f"  {len(data):>3} results  {query}")
             for raw in data:
+                if _expired(raw):
+                    continue
                 job = normalise_job(raw, query)
                 if job["id"] not in seen:
                     seen.add(job["id"])

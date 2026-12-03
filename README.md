@@ -87,3 +87,8 @@ PYTHONPATH=src python -m jobdigest --dry-run
 - **Too many weak jobs?** Raise `min_fit_score` to 7, or set `safety_mode: listed_only`.
 - **Sharper judgement?** Set `model: claude-sonnet-5-5`. It is better but costs about 3–5× more.
 - **Change the time.** Edit the `cron` line in `.github/workflows/daily-digest.yml` (it is in UTC; IST = UTC + 5:30).
+
+## Daily vs deep scan
+- **Daily (Mon–Sat, 7:30 AM):** only posts from the last 3 days. Cheap, and catches new openings.
+- **Deep (Sundays, and every manual "Run workflow"):** every open posting that is still accepting applications,
+  3 pages per search. Expired postings are skipped. Jobs you've already been sent never repeat.
