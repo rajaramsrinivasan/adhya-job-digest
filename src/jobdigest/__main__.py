@@ -1,5 +1,6 @@
 """Run: python -m jobdigest [--dry-run] [--sample FILE] [--mock-ai]"""
 import argparse
+import csv
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -58,7 +59,7 @@ def main():
     print("3) AI review")
     reviewer = MockReviewer() if args.mock_ai else ClaudeReviewer(config["ai"]["model"])
     cap = config["ai"].get("max_jobs_per_run", 120)
-    final, reasons = [], {}
+    final, reasons, log_rows, ai_errors = [], {}, [], 0
     for job in kept[:cap]:
         m = companies.match(job["company"])
         job["listed_as"] = {"avtar_bcwi_2026": "Avtar BCWI 2026",
@@ -67,16 +68,34 @@ def main():
         try:
             job["ai"] = reviewer.review(job, bool(m))
         except Exception as e:
-            print(f"   ! AI error on {job['title']}: {e}")
+            ai_errors += 1
+            print(f"::warning::AI error on {job['title']}: {str(e)[:300]}")
+            log_rows.append([job["title"], job["company"], job["location"], "", "AI ERROR", str(e)[:200], "", "", ""])
             continue
         ok, tag = decide(job, job["ai"], config)
+        a = job["ai"]
+        log_rows.append([job["title"], job["company"], job["location"], job.get("listed_as") or "",
+                         "KEPT" if ok else "DROPPED", tag, a.get("role_category"), a.get("experience_text"),
+                         f"fit {a.get('fit_score')} / {a.get('work_mode')} / {a.get('company_standing')} / "
+                         f"{'; '.join(a.get('red_flags') or [])}"])
         if ok:
             job["tag"] = tag
             final.append(job)
         else:
             reasons[tag] = reasons.get(tag, 0) + 1
     stats["reviewed"] = min(len(kept), cap)
-    print(f"   {len(final)} made the digest; AI dropped {reasons}")
+    print(f"   {len(final)} made the digest; AI dropped {reasons}; AI errors {ai_errors}")
+    print(f"::notice title=Review summary::{len(final)} kept of {stats['reviewed']} reviewed. "
+          f"Drop reasons: {reasons}. AI errors: {ai_errors}. Rule filters dropped: {dropped}")
+    if kept and ai_errors == min(len(kept), cap):
+        raise SystemExit(f"Every AI review failed. Last error is in the warnings above.")
+    report = ROOT / "digests" / f"{today}-review.csv"
+    report.parent.mkdir(exist_ok=True)
+    with report.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["title", "company", "location", "on_list", "decision", "reason_or_tag",
+                    "category", "experience", "details"])
+        w.writerows(log_rows)
 
     print("4) Digest")
     html = build_html(final, now.strftime("%a %d %b %Y"), stats)
