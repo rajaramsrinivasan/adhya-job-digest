@@ -71,7 +71,11 @@ def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
         company_queries = {f"{co} fresher jobs in {city}" for city in config["cities"]
                            for co in config.get("company_searches", [])}
         queries += sorted(company_queries)
-    for query in queries:
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    lock = threading.Lock()
+
+    def run(query):
         params = {
             "query": query,
             "page": 1,
@@ -80,12 +84,14 @@ def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
             "date_posted": js.get("date_posted", "3days"),
         }
         try:
-            for attempt in range(4):  # retry rate limits / temporary errors
-                r = requests.get(urls[0], headers=provider["headers"](key),
-                                 params=params, timeout=60)
+            for attempt in range(5):  # retry rate limits / temporary errors
+                url = urls[0]
+                r = requests.get(url, headers=provider["headers"](key), params=params, timeout=90)
                 if r.status_code == 404 and "does not exist" in r.text and len(urls) > 1:
-                    print(f"  endpoint {urls[0]} not found, switching to {urls[1]}")
-                    urls.pop(0)
+                    with lock:
+                        if urls[0] == url and len(urls) > 1:
+                            print(f"  endpoint {url} not found, switching to {urls[1]}")
+                            urls.pop(0)
                     continue
                 if r.status_code not in (429, 500, 502, 503, 504):
                     break
@@ -97,18 +103,22 @@ def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
             data = _extract_jobs(r.json())
         except Exception as e:  # one bad query shouldn't kill the run
             print(f"::warning::query failed: {query} -> {e}")
-            failures.append(str(e))
-            time.sleep(2)
-            continue
+            with lock:
+                failures.append(str(e))
+            return
         print(f"  {len(data):>3} results  {query}")
-        for raw in data:
-            if _expired(raw):
-                continue
-            job = normalise_job(raw, query)
-            if job["id"] not in seen:
-                seen.add(job["id"])
-                jobs.append(job)
-        time.sleep(2)
+        with lock:
+            for raw in data:
+                if _expired(raw):
+                    continue
+                job = normalise_job(raw, query)
+                if job["id"] not in seen:
+                    seen.add(job["id"])
+                    jobs.append(job)
+
+    # A few searches at a time: much faster, still gentle on the API's rate limit
+    with ThreadPoolExecutor(max_workers=js.get("parallel", 4)) as pool:
+        list(pool.map(run, queries))
     total = len(queries)
     if failures and len(failures) == total:
         # Every search failed: stop with a red run instead of a misleading "0 jobs" email

@@ -66,20 +66,37 @@ def main():
     reviewer = MockReviewer() if args.mock_ai else ClaudeReviewer(config["ai"]["model"])
     cap = config["ai"].get("max_jobs_per_run", 120)
     final, reasons, log_rows, ai_errors = [], {}, [], 0
-    for job in kept[:cap]:
+    import time as _time
+    from concurrent.futures import ThreadPoolExecutor
+    deadline = _time.monotonic() + 60 * config["ai"].get("time_budget_minutes", 40)
+    skipped = set()  # not reviewed in time -> stay unseen, reviewed next run
+
+    def review_one(job):
+        if _time.monotonic() > deadline:
+            skipped.add(job["id"])
+            return job, None, None
         m = companies.match(job["company"])
         job["listed_as"] = {"avtar_bcwi_2026": "Avtar BCWI 2026",
                             "gptw_women_2026": "GPTW Women 2026",
                             "my_additions": "your trusted"}.get(m[1]) if m else None
         try:
-            job["ai"] = reviewer.review(job, bool(m))
+            return job, reviewer.review(job, bool(m)), None
         except Exception as e:
-            ai_errors += 1
-            print(f"::warning::AI error on {job['title']}: {str(e)[:300]}")
-            log_rows.append([job["title"], job["company"], job["location"], "", "AI ERROR", str(e)[:200], "", "", ""])
+            return job, None, e
+
+    with ThreadPoolExecutor(max_workers=config["ai"].get("parallel", 6)) as pool:
+        results = list(pool.map(review_one, kept[:cap]))
+    for job, ai, err in results:
+        if job["id"] in skipped:
             continue
-        ok, tag = decide(job, job["ai"], config)
-        a = job["ai"]
+        if err is not None:
+            ai_errors += 1
+            print(f"::warning::AI error on {job['title']}: {str(err)[:300]}")
+            log_rows.append([job["title"], job["company"], job["location"], "", "AI ERROR", str(err)[:200], "", "", ""])
+            continue
+        job["ai"] = ai
+        ok, tag = decide(job, ai, config)
+        a = ai
         log_rows.append([job["title"], job["company"], job["location"], job.get("listed_as") or "",
                          "KEPT" if ok else "DROPPED", tag, a.get("role_category"), a.get("experience_text"),
                          f"fit {a.get('fit_score')} / {a.get('work_mode')} / {a.get('company_standing')} / "
@@ -89,11 +106,13 @@ def main():
             final.append(job)
         else:
             reasons[tag] = reasons.get(tag, 0) + 1
-    stats["reviewed"] = min(len(kept), cap)
+    if skipped:
+        print(f"::notice::Time budget reached: {len(skipped)} jobs left for the next run")
+    stats["reviewed"] = min(len(kept), cap) - len(skipped)
     print(f"   {len(final)} made the digest; AI dropped {reasons}; AI errors {ai_errors}")
     print(f"::notice title=Review summary::{len(final)} kept of {stats['reviewed']} reviewed. "
           f"Drop reasons: {reasons}. AI errors: {ai_errors}. Rule filters dropped: {dropped}")
-    if kept and ai_errors > min(len(kept), cap) // 2:
+    if kept and ai_errors > max(1, stats["reviewed"] // 2):
         raise SystemExit(f"{ai_errors} of {min(len(kept), cap)} AI reviews failed. See the warnings above.")
     report = ROOT / "digests" / f"{today}-review.csv"
     report.parent.mkdir(exist_ok=True)
@@ -145,7 +164,7 @@ def main():
         print(f"   sent: {subject}")
     # Mark everything we looked at as seen, so tomorrow only has fresh posts
     # (jobs over the daily AI cap stay unseen and get reviewed tomorrow)
-    leftover = {j["id"] for j in kept[cap:]}
+    leftover = {j["id"] for j in kept[cap:]} | skipped
     for j in new:
         if j["id"] not in leftover:
             seen[j["id"]] = today

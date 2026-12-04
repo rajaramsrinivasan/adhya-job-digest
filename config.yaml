@@ -67,6 +67,7 @@ jsearch:
   deep:
     date_posted: all
     pages_per_query: 3      # ~30 jobs per search -> ~84 requests per deep scan
+  parallel: 4               # searches at the same time
   deep_scan_weekday: 6      # 0=Mon ... 6=Sun
 
 # AI review (Claude)
@@ -74,6 +75,8 @@ ai:
   model: claude-haiku-5-5   # cheap + fast; switch to claude-sonnet-5-5 for sharper judgement
   max_jobs_per_run: 500     # cost cap per run (deep scans can find 500+)
   min_fit_score: 6          # 1-10; jobs below this are left out of the digest
+  parallel: 6               # reviews at the same time (faster runs)
+  time_budget_minutes: 40   # stop reviewing after this; the rest carry over to the next run
   allow_stretch: true       # keep roles asking 1-2 yrs at reputable firms, tagged "Stretch"
 
 # Women-safety rule:

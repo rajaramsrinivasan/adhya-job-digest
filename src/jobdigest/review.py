@@ -56,7 +56,7 @@ def _parse(text: str) -> dict:
 class ClaudeReviewer:
     def __init__(self, model: str):
         import anthropic
-        self.client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+        self.client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"], max_retries=8, timeout=120)
         self.model = model
 
     def review(self, job: dict, listed: bool) -> dict:
