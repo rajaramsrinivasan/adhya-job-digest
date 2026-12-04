@@ -74,8 +74,13 @@ def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
     import threading
     from concurrent.futures import ThreadPoolExecutor
     lock = threading.Lock()
+    quota_out = threading.Event()  # monthly quota used up: retrying won't help
 
     def run(query):
+        if quota_out.is_set():
+            with lock:
+                failures.append("skipped: API quota used up")
+            return
         params = {
             "query": query,
             "page": 1,
@@ -93,6 +98,12 @@ def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
                             print(f"  endpoint {url} not found, switching to {urls[1]}")
                             urls.pop(0)
                     continue
+                if r.status_code == 429 and "quota" in r.text.lower():
+                    if not quota_out.is_set():
+                        quota_out.set()
+                        print("::warning title=JSearch quota used up::Your RapidAPI JSearch plan has no "
+                              "requests left this month. Upgrade the plan or wait for the monthly reset.")
+                    break
                 if r.status_code not in (429, 500, 502, 503, 504):
                     break
                 wait = int(r.headers.get("Retry-After", 0) or 0) or 5 * (attempt + 1)
@@ -120,6 +131,11 @@ def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
     with ThreadPoolExecutor(max_workers=js.get("parallel", 4)) as pool:
         list(pool.map(run, queries))
     total = len(queries)
+    if quota_out.is_set() and not jobs:
+        raise SystemExit("JSearch monthly quota used up (RapidAPI plan). Upgrade the plan at "
+                         "rapidapi.com or wait for the monthly reset, then re-run.")
+    if quota_out.is_set():
+        print(f"::warning::API quota ran out mid-run; continuing with the {len(jobs)} jobs already fetched")
     if failures and len(failures) == total:
         # Every search failed: stop with a red run instead of a misleading "0 jobs" email
         raise SystemExit(f"All {total} job searches failed. First error: {failures[0]}")
