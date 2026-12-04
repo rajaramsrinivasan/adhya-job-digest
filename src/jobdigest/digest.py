@@ -47,6 +47,9 @@ def _card(j: dict, color: str) -> str:
     chips += _chip(label, fg, bg)
     if j.get("stretch"):
         chips += _chip("↗ Stretch · asks 1–2 yrs", "#9a3412", "#ffedd5")
+    skills = [str(x) for x in (ai.get("key_skills") or [])][:6]
+    skills_html = (f'<div style="font-size:13px;line-height:1.5;color:#374151;margin:-4px 0 10px">'
+                   f'🧩 <b style="color:#111827">Key skills:</b> {_esc(" · ".join(skills))}</div>') if skills else ""
     flags = ai.get("red_flags") or []
     flag_html = ""
     if flags:
@@ -58,6 +61,7 @@ def _card(j: dict, color: str) -> str:
   padding:16px 16px 18px;margin:0 0 14px">
   <div style="font-size:17px;line-height:1.3;font-weight:700;color:#111827">{_esc(j['title'])}</div>
   <div style="font-size:14px;color:#4b5563;margin:4px 0 10px;font-weight:600">{_esc(j['company'])}</div>
+  {skills_html}
   <div>{chips}</div>
   <div style="font-size:14px;line-height:1.55;color:#1f2937;margin-top:6px">{_esc(ai.get('summary'))}</div>
   {flag_html}

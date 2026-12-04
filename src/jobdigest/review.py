@@ -34,7 +34,9 @@ Reply with ONLY a JSON object, no other text:
  "red_flags": ["short phrases, e.g. 'asks for registration fee', 'night shift', 'field travel 80%'"],
  "fit_score": 1-10,                    // how good the ROLE is for the candidate; for "stretch" roles
                                        // judge the role itself, don't lower the score for the 1-2 yr ask
- "summary": "2 short sentences: what the job is and why it's interesting"
+ "summary": "2 short sentences: what the job is and why it's interesting",
+ "key_skills": ["3-6 key skills the job asks for, 1-3 words each, most important first,
+                e.g. 'Excel', 'SQL', 'Market research', 'Stakeholder communication'"]
 }"""
 
 
@@ -90,6 +92,7 @@ class MockReviewer:
             "red_flags": ["asks for registration fee"] if risky else [],
             "fit_score": 8 if listed else 6,
             "summary": f"{job['title']} at {job['company']}. (mock summary)",
+            "key_skills": ["Communication", "Excel", "Market research"],
         }
 
 

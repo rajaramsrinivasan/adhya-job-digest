@@ -18,6 +18,7 @@ def update_store(store_path: Path, new_jobs: list[dict], groups: list[dict], tod
             "group": group_of(j, groups)["name"], "tag": j["tag"], "listed_as": j.get("listed_as") or "", "priority": j.get("priority") or "",
             "stretch": bool(j.get("stretch")), "fit": ai.get("fit_score"),
             "experience": ai.get("experience_text") or "", "summary": ai.get("summary") or "",
+            "skills": [str(x) for x in (ai.get("key_skills") or [])][:6],
             "flags": ai.get("red_flags") or [], "apply": j["apply_link"], "via": j["publisher"],
             "first_seen": today,
         })
@@ -73,6 +74,7 @@ main{max-width:880px;margin:-52px auto 40px;padding:0 12px}
 .chip.vet{background:#fff3cd;color:#664d03}.chip.str{background:#ffedd5;color:#9a3412}
 .chip.new{background:#111827;color:#fff}.chip.pri{background:#fde68a;color:#7c2d12;font-weight:600}
 .sum{margin:4px 0 0;color:#1f2937;font-size:14px}
+.skills{margin:-4px 0 10px;font-size:13px;color:#374151;line-height:1.5}.skills b{color:#111827}
 .flags{margin-top:10px;padding:9px 12px;border-radius:8px;background:#fff8f1;color:#9a3412;font-size:13px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
 .apply{background:var(--c);color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:10px}
@@ -135,7 +137,7 @@ function render() {
   const q = $("#q").value.toLowerCase().trim(), city = $("#city").value;
   let rows = JOBS.filter(j => (!active || j.group === active) && (!city || j.city === city)
     && (!$("#rec").checked || j.tag === "recognised") && (!$("#pri").checked || j.priority) && ($("#str").checked || !j.stretch)
-    && (!q || (j.title + " " + j.company + " " + j.summary).toLowerCase().includes(q)));
+    && (!q || (j.title + " " + j.company + " " + j.summary + " " + (j.skills||[]).join(" ")).toLowerCase().includes(q)));
   if ($("#sort").value === "fit") rows.sort((a,b) => (b.fit||0) - (a.fit||0));
   rows.sort((a,b) => (b.priority?1:0) - (a.priority?1:0));  // priority companies first (stable)
   $("#count").textContent = `${rows.length} job${rows.length===1?"":"s"}`;
@@ -145,6 +147,7 @@ function render() {
     const pri = j.priority ? '<span class="chip pri">⭐ Priority company</span>' : "";
     return `<article class="card" style="--c:${color(j.group)}">
       <h3>${esc(j.title)}</h3><div class="co">${esc(j.company)}</div>
+      ${(j.skills||[]).length ? `<div class="skills">🧩 <b>Key skills:</b> ${esc(j.skills.join(" · "))}</div>` : ""}
       <div class="chips">${j.first_seen === UPDATED ? '<span class="chip new">NEW</span>' : ""}${pri}
         <span class="chip">📍 ${esc(j.city)}</span><span class="chip">🎓 ${esc(j.experience)}</span>
         <span class="chip fit">★ Fit ${esc(j.fit)}/10</span>${tag}
