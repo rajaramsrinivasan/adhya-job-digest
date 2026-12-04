@@ -41,7 +41,8 @@ def _card(j: dict, color: str) -> str:
     label, fg, bg = TAGS[j["tag"]]
     if j.get("listed_as"):
         label += f" · {_esc(j['listed_as'])}"
-    chips = _chip(f"📍 {_esc(j['city'])}") + _chip(f"🎓 {_esc(ai.get('experience_text'))}")
+    chips = _chip("⭐ Priority company", "#7c2d12", "#fde68a") if j.get("priority") else ""
+    chips += _chip(f"📍 {_esc(j['city'])}") + _chip(f"🎓 {_esc(ai.get('experience_text'))}")
     chips += _chip(f"★ Fit {_esc(ai.get('fit_score'))}/10", "#1d4ed8", "#e7efff")
     chips += _chip(label, fg, bg)
     if j.get("stretch"):
@@ -69,11 +70,12 @@ def _card(j: dict, color: str) -> str:
 
 def build_group_html(group: dict, jobs: list[dict], date_str: str, stats: dict, pages_url: str) -> str:
     color = group["color"]
-    jobs = sorted(jobs, key=lambda x: (x["tag"] != "recognised", bool(x.get("stretch")),
+    jobs = sorted(jobs, key=lambda x: (not x.get("priority"), x["tag"] != "recognised", bool(x.get("stretch")),
                                        -int(x["ai"].get("fit_score", 0) or 0)))
     n_che = sum(1 for j in jobs if j["city"] == "Chennai")
     n_blr = len(jobs) - n_che
     n_rec = sum(1 for j in jobs if j["tag"] == "recognised")
+    n_pri = sum(1 for j in jobs if j.get("priority"))
     body = "".join(_card(j, color) for j in jobs) or (
         '<div style="background:#fff;border-radius:12px;padding:20px;color:#4b5563;font-size:15px">'
         'No new matching jobs today. The search ran normally — check back tomorrow.</div>')
@@ -93,12 +95,13 @@ def build_group_html(group: dict, jobs: list[dict], date_str: str, stats: dict, 
       Fresher jobs · Chennai &amp; Bengaluru</div>
     <div style="font-size:24px;font-weight:800;line-height:1.2;margin-top:6px">{_esc(group['name'])}</div>
     <div style="font-size:14px;margin-top:8px;opacity:.95">{_esc(date_str)} · <b>{len(jobs)} new</b>
-      · Chennai {n_che} · Bengaluru {n_blr} · ✅ {n_rec}</div>
+      · Chennai {n_che} · Bengaluru {n_blr} · ⭐ {n_pri} · ✅ {n_rec}</div>
     {page_btn}
   </div>
   {body}
   <div style="font-size:11px;line-height:1.5;color:#6b7280;text-align:center;padding:12px 8px 24px">
     Scanned {stats.get('fetched', 0)} postings, AI-reviewed {stats.get('reviewed', 0)} today.<br>
+    ⭐ = one of your priority companies (or a similar reputed firm), listed first.
     ✅ = on the Avtar &amp; Seramount BCWI 2026 or GPTW Best Workplaces for Women 2026 list.
     🟡 = reputable company checked by AI. Always check reviews (Glassdoor/AmbitionBox) before
     applying, and never pay a fee to apply.

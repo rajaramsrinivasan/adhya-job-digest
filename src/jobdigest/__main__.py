@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from .companies import CompanyList
+from .companies import CompanyList, PriorityList
 from .digest import build_group_html, group_of, send_email, slug
 from .pages import build_page, update_store
 from .filters import rule_filter
@@ -39,6 +39,7 @@ def main():
 
     config = yaml.safe_load((ROOT / "config.yaml").read_text())
     companies = CompanyList(ROOT / "data" / "women_friendly_companies.yaml")
+    priority = PriorityList(ROOT / config.get("priority", {}).get("file", "data/priority_companies.yaml"))
     now = datetime.now(IST)
     today = now.strftime("%Y-%m-%d")
 
@@ -51,7 +52,7 @@ def main():
         mode = args.mode
         if mode == "auto":
             mode = "deep" if now.weekday() == config["jsearch"].get("deep_scan_weekday", 6) else "daily"
-        jobs = fetch_jobs(config, mode)
+        jobs = fetch_jobs(config, mode, priority.searches())
     stats = {"fetched": len(jobs)}
 
     seen = load_seen()
@@ -61,6 +62,11 @@ def main():
     print("2) Rule filters (city, office, title, experience)")
     kept, dropped = rule_filter(new, config)
     print(f"   {len(kept)} passed; dropped {dropped}")
+    for j in kept:
+        p = priority.match(j["company"])
+        j["priority"] = {"your_list": "Your list", "similar": "Similar"}.get(p[1], "Priority") if p else None
+    kept.sort(key=lambda j: j["priority"] is None)  # priority companies reviewed first
+    print(f"   {sum(1 for j in kept if j['priority'])} from priority companies")
 
     print("3) AI review")
     reviewer = MockReviewer() if args.mock_ai else ClaudeReviewer(config["ai"]["model"])
@@ -97,7 +103,8 @@ def main():
         job["ai"] = ai
         ok, tag = decide(job, ai, config)
         a = ai
-        log_rows.append([job["title"], job["company"], job["location"], job.get("listed_as") or "",
+        log_rows.append([job["title"], job["company"], job["location"],
+                         " / ".join(x for x in (job.get("listed_as"), job.get("priority") and "⭐ " + job["priority"]) if x),
                          "KEPT" if ok else "DROPPED", tag, a.get("role_category"), a.get("experience_text"),
                          f"fit {a.get('fit_score')} / {a.get('work_mode')} / {a.get('company_standing')} / "
                          f"{'; '.join(a.get('red_flags') or [])}"])

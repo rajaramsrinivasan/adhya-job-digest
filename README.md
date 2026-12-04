@@ -24,6 +24,12 @@ Marketing, Management Trainee, Consulting, Product, Strategy & Ops, and growth r
 All settings are in **`config.yaml`**: roles, cities, AI model, how strict to be and the cost cap.
 The company list is **`data/women_friendly_companies.yaml`**. Add trusted companies under `my_additions`.
 
+**Priority companies** are in **`data/priority_companies.yaml`** (your GCC/product list plus similar
+reputed firms). Each deep scan searches every one of them in its cities ("<company> graduate / analyst /
+marketing / associate jobs in <city>"). Their jobs are reviewed first, use a slightly lower fit bar (5),
+and appear at the top of every email and the jobs page with a ⭐ badge. Add a line like
+`- Company | other names @ Chennai, Bengaluru` to include more.
+
 ---
 
 ## Setup (one time, about 20 minutes)

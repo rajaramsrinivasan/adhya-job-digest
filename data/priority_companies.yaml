@@ -1,0 +1,74 @@
+# Priority companies — searched directly in every deep scan, reviewed first,
+# and shown at the top of each email and the jobs page with a ⭐ badge.
+#
+# Format:  - Company name | other names job sites use (comma separated) @ cities
+# Cities:  Chennai, Bengaluru (or both). The company is only searched in those cities.
+# Add, remove or move companies freely.
+
+your_list:   # from GCC_Product_Companies_Chennai_Bangalore.csv
+  - Microsoft | microsoft india, microsoft idc @ Bengaluru
+  - Google | google india, google operations center @ Bengaluru
+  - Amazon | amazon development centre, amazon india, amazon.com, adci, amazon web services, aws @ Bengaluru, Chennai
+  - Adobe | adobe systems @ Bengaluru
+  - Atlassian @ Bengaluru
+  - Salesforce | salesforce.com @ Bengaluru
+  - SAP Labs | sap, sap labs india @ Bengaluru
+  - Intuit @ Bengaluru
+  - Cisco | cisco systems @ Bengaluru
+  - Oracle | oracle financial services software @ Bengaluru, Chennai
+  - ServiceNow @ Bengaluru
+  - Workday @ Bengaluru
+  - Uber @ Bengaluru
+  - PayPal @ Bengaluru, Chennai
+  - Walmart Global Tech | walmart, walmart labs, flipkart walmart @ Bengaluru, Chennai
+  - Target | target corporation india @ Bengaluru
+  - Visa | visa inc @ Bengaluru
+  - Mastercard @ Bengaluru
+  - Nvidia @ Bengaluru
+  - Intel @ Bengaluru
+  - Qualcomm @ Bengaluru
+  - AMD | advanced micro devices @ Bengaluru
+  - Texas Instruments @ Bengaluru
+  - Dell | dell technologies, dell international @ Bengaluru, Chennai
+  - Autodesk @ Bengaluru
+  - Broadcom | vmware @ Bengaluru
+  - Bosch | robert bosch, bosch global software technologies, bgsw @ Bengaluru, Chennai
+  - Siemens | siemens healthineers, siemens technology @ Bengaluru
+  - Zoom | zoom video communications @ Chennai
+  - Ford | ford motor, ford business solutions, ford global technology @ Chennai
+  - Caterpillar @ Chennai
+  - Honeywell @ Chennai
+  - Verizon | verizon data services @ Chennai
+  - Renault Nissan Technology | rntbci, renault nissan tech, renault nissan technology and business centre @ Chennai
+  - Zoho | zoho corporation @ Chennai
+  - Freshworks @ Chennai
+  - Chargebee @ Chennai
+
+similar:     # reputed companies like yours that also hire freshers into business roles
+  - Flipkart @ Bengaluru
+  - Myntra | myntra designs @ Bengaluru
+  - Swiggy | bundl technologies @ Bengaluru
+  - PhonePe @ Bengaluru
+  - Razorpay @ Bengaluru
+  - Meesho @ Bengaluru
+  - CRED | dreamplug @ Bengaluru
+  - LinkedIn @ Bengaluru
+  - Apple @ Bengaluru
+  - Goldman Sachs @ Bengaluru
+  - JPMorgan Chase | jp morgan, jpmorgan, j.p. morgan @ Bengaluru
+  - Morgan Stanley @ Bengaluru
+  - American Express | amex @ Bengaluru, Chennai
+  - Deloitte | deloitte usi, deloitte touche tohmatsu @ Bengaluru, Chennai
+  - Philips | philips india @ Bengaluru, Chennai
+  - Shell | shell india @ Bengaluru, Chennai
+  - Lowe's | lowes, lowe s india @ Bengaluru
+  - Tesco | tesco bengaluru @ Bengaluru
+  - Britannia Industries | britannia @ Bengaluru
+  - Standard Chartered @ Bengaluru, Chennai
+  - Citi | citigroup, citibank @ Bengaluru, Chennai
+  - Hyundai Motor India | hyundai @ Chennai
+  - Saint-Gobain | saint gobain @ Chennai
+  - Ashok Leyland @ Chennai
+  - Murugappa Group | murugappa, cholamandalam, tube investments @ Chennai
+  - Royal Enfield | eicher motors @ Chennai
+  - Kissflow @ Chennai

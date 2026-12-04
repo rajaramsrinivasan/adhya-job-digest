@@ -58,7 +58,7 @@ def _expired(job: dict) -> bool:
         return False
 
 
-def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
+def fetch_jobs(config: dict, mode: str = "daily", priority_pairs=()) -> list[dict]:
     js = {**config["jsearch"], **config["jsearch"].get(mode, {})}
     print(f"  mode: {mode} (date_posted={js.get('date_posted')}, pages={js.get('pages_per_query')})")
     provider = PROVIDERS[js.get("provider", "rapidapi")]
@@ -70,7 +70,11 @@ def fetch_jobs(config: dict, mode: str = "daily") -> list[dict]:
     if mode == "deep":
         company_queries = {f"{co} fresher jobs in {city}" for city in config["cities"]
                            for co in config.get("company_searches", [])}
-        queries += sorted(company_queries)
+        terms = config.get("priority", {}).get("search_terms", ["fresher"])
+        priority_queries = [f"{co} {t} jobs in {city}" for co, city in priority_pairs for t in terms]
+        company_queries |= set(priority_queries)
+        # priority companies first, so they're covered even if the quota runs low
+        queries = priority_queries + queries + sorted(company_queries - set(priority_queries))
     import threading
     from concurrent.futures import ThreadPoolExecutor
     lock = threading.Lock()

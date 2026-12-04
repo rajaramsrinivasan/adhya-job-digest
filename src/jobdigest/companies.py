@@ -48,3 +48,26 @@ class CompanyList:
                 if len(k) >= 7 and re.search(rf"\b{re.escape(k)}\b", c_full):
                     return display, source
         return None
+
+
+class PriorityList(CompanyList):
+    """data/priority_companies.yaml: 'Name | aliases @ cities' per line."""
+
+    def __init__(self, path: Path):
+        self.entries, self.cities = [], {}
+        if not path.exists():
+            return
+        raw = yaml.safe_load(path.read_text()) or {}
+        for source, items in raw.items():
+            for item in items or []:
+                text, _, city_str = str(item).partition("@")
+                display, _, alias_str = text.partition("|")
+                display = display.strip()
+                aliases = [display] + [a for a in alias_str.split(",") if a.strip()]
+                keys = {core(a) or normalise(a) for a in aliases}
+                self.entries.append((display, source, [k for k in keys if k]))
+                self.cities[display] = [c.strip() for c in city_str.split(",") if c.strip()]
+
+    def searches(self) -> list[tuple[str, str]]:
+        """(company, city) pairs to search."""
+        return [(name, city) for name, cities in self.cities.items() for city in cities]

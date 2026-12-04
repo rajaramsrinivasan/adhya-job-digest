@@ -111,7 +111,10 @@ def decide(job: dict, ai: dict, config: dict) -> tuple[bool, str]:
     mode = ai.get("work_mode", "unclear")
     if config.get("work_mode") == "office_only" and mode in ("hybrid", "remote"):
         return False, f"work mode {mode}"
-    if ai.get("fit_score", 0) < config["ai"].get("min_fit_score", 6):
+    min_fit = config["ai"].get("min_fit_score", 6)
+    if job.get("priority"):
+        min_fit = config.get("priority", {}).get("min_fit_score", min_fit)
+    if ai.get("fit_score", 0) < min_fit:
         return False, "low fit score"
 
     standing = ai.get("company_standing", "unknown")
@@ -119,7 +122,7 @@ def decide(job: dict, ai: dict, config: dict) -> tuple[bool, str]:
     safety = config.get("safety_mode", "listed_plus_vetted")
     if job.get("listed_as"):
         tag = "recognised"
-    elif standing in ("well_known", "established"):
+    elif standing in ("well_known", "established") or (job.get("priority") and standing != "risky"):
         tag = "vetted"   # minor notes (e.g. thin description) are shown on the card, not a reason to drop
     else:
         tag = "unverified"

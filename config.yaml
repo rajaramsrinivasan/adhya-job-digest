@@ -26,8 +26,17 @@ roles:
   - market research analyst fresher
   - customer success associate fresher
 
+# Priority companies (your list + similar reputed firms): data/priority_companies.yaml
+# Deep scan searches each one in its cities once per term below
+# ("<company> <term> jobs in <city>"): 76 company-cities x 4 terms = ~300 requests a week.
+# Their jobs are reviewed first and shown at the top with a ⭐ badge.
+priority:
+  file: data/priority_companies.yaml
+  search_terms: [graduate, analyst, marketing, associate]
+  min_fit_score: 5          # a little more lenient than other companies (6)
+
 # Top women-friendly employers searched directly in the deep scan
-# ("<company> fresher jobs in <city>"): 25 companies x 2 cities = 50 requests a week.
+# ("<company> fresher jobs in <city>"): 22 companies x 2 cities = 44 requests a week.
 company_searches:
   - Accenture
   - EY
@@ -37,16 +46,13 @@ company_searches:
   - HCLTech
   - Tech Mahindra
   - Barclays
-  - Mastercard
   - ZS Associates
   - Procter & Gamble
   - TVS Motor
   - HDFC Life
-  - Flipkart
   - Titan Company
   - Diageo India
   - Schneider Electric
-  - Salesforce
   - Capgemini
   - S&P Global
   - Marsh McLennan
@@ -66,7 +72,7 @@ jsearch:
   # Runs on Sundays and whenever you click "Run workflow".
   deep:
     date_posted: all
-    pages_per_query: 3      # ~30 jobs per search -> ~84 requests per deep scan
+    pages_per_query: 3      # ~30 jobs per search -> ~84 role requests per deep scan
   parallel: 4               # searches at the same time
   deep_scan_weekday: 6      # 0=Mon ... 6=Sun
 

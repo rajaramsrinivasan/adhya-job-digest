@@ -15,7 +15,7 @@ def update_store(store_path: Path, new_jobs: list[dict], groups: list[dict], tod
         ai = j["ai"]
         store.append({
             "id": j["id"], "title": j["title"], "company": j["company"], "city": j["city"],
-            "group": group_of(j, groups)["name"], "tag": j["tag"], "listed_as": j.get("listed_as") or "",
+            "group": group_of(j, groups)["name"], "tag": j["tag"], "listed_as": j.get("listed_as") or "", "priority": j.get("priority") or "",
             "stretch": bool(j.get("stretch")), "fit": ai.get("fit_score"),
             "experience": ai.get("experience_text") or "", "summary": ai.get("summary") or "",
             "flags": ai.get("red_flags") or [], "apply": j["apply_link"], "via": j["publisher"],
@@ -71,7 +71,7 @@ main{max-width:880px;margin:-52px auto 40px;padding:0 12px}
 .chip{font-size:12px;padding:3px 9px;border-radius:999px;background:#f1f3f5;color:#374151;white-space:nowrap}
 .chip.fit{background:#e7efff;color:#1d4ed8}.chip.rec{background:#d1e7dd;color:#0f5132}
 .chip.vet{background:#fff3cd;color:#664d03}.chip.str{background:#ffedd5;color:#9a3412}
-.chip.new{background:#111827;color:#fff}
+.chip.new{background:#111827;color:#fff}.chip.pri{background:#fde68a;color:#7c2d12;font-weight:600}
 .sum{margin:4px 0 0;color:#1f2937;font-size:14px}
 .flags{margin-top:10px;padding:9px 12px;border-radius:8px;background:#fff8f1;color:#9a3412;font-size:13px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
@@ -96,6 +96,7 @@ footer{max-width:880px;margin:0 auto 40px;padding:0 16px;color:var(--mute);font-
       <select id="sort"><option value="new">Newest first</option><option value="fit">Best fit first</option></select>
     </div>
     <div class="row">
+      <label class="tog"><input type="checkbox" id="pri"> ⭐ Priority companies only</label>
       <label class="tog"><input type="checkbox" id="rec"> ✅ Women-friendly list only</label>
       <label class="tog"><input type="checkbox" id="str" checked> Include stretch (1–2 yrs)</label>
     </div>
@@ -133,16 +134,18 @@ function tabs() {
 function render() {
   const q = $("#q").value.toLowerCase().trim(), city = $("#city").value;
   let rows = JOBS.filter(j => (!active || j.group === active) && (!city || j.city === city)
-    && (!$("#rec").checked || j.tag === "recognised") && ($("#str").checked || !j.stretch)
+    && (!$("#rec").checked || j.tag === "recognised") && (!$("#pri").checked || j.priority) && ($("#str").checked || !j.stretch)
     && (!q || (j.title + " " + j.company + " " + j.summary).toLowerCase().includes(q)));
   if ($("#sort").value === "fit") rows.sort((a,b) => (b.fit||0) - (a.fit||0));
+  rows.sort((a,b) => (b.priority?1:0) - (a.priority?1:0));  // priority companies first (stable)
   $("#count").textContent = `${rows.length} job${rows.length===1?"":"s"}`;
   $("#list").innerHTML = rows.map(j => {
     const tag = j.tag === "recognised" ? `<span class="chip rec">✅ Women-friendly${j.listed_as ? " · " + esc(j.listed_as) : ""}</span>`
               : `<span class="chip vet">🟡 Reputable</span>`;
+    const pri = j.priority ? '<span class="chip pri">⭐ Priority company</span>' : "";
     return `<article class="card" style="--c:${color(j.group)}">
       <h3>${esc(j.title)}</h3><div class="co">${esc(j.company)}</div>
-      <div class="chips">${j.first_seen === UPDATED ? '<span class="chip new">NEW</span>' : ""}
+      <div class="chips">${j.first_seen === UPDATED ? '<span class="chip new">NEW</span>' : ""}${pri}
         <span class="chip">📍 ${esc(j.city)}</span><span class="chip">🎓 ${esc(j.experience)}</span>
         <span class="chip fit">★ Fit ${esc(j.fit)}/10</span>${tag}
         ${j.stretch ? '<span class="chip str">↗ Stretch · 1–2 yrs</span>' : ""}
@@ -153,7 +156,7 @@ function render() {
         <span class="via">via ${esc(j.via)} · ${esc(j.group)}</span></div></article>`;
   }).join("") || '<div class="empty">No jobs match these filters.</div>';
 }
-["#q","#city","#sort","#rec","#str"].forEach(s => $(s).addEventListener("input", render));
+["#q","#city","#sort","#rec","#str","#pri"].forEach(s => $(s).addEventListener("input", render));
 tabs(); render();
 </script>
 </body></html>"""
