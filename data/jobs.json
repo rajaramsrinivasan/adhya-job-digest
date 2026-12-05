@@ -1719,5 +1719,35 @@
   "apply": "https://in.linkedin.com/jobs/view/wealth-management-gs-family-office-analyst-bengaluru-at-goldman-sachs-4486031752",
   "via": "LinkedIn",
   "first_seen": "2026-12-05"
+ },
+ {
+  "id": "WVJKN045eU5yTEdNajBJV0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVUV0YWtwV2RHNXpVVzVwTjB4NE1tVnZaMlZrTWtwS1VrdGxjbWRuY2xjdFJXTkliWE4wUm5RNFZUaDZjM05UVkhocFIxRlJWUzFFWTNWSWFIbGhiVzAyVUdvM2FsaENhSHBIWkhSTmJrTnRiRzFFZUdoTE9YWktSRlpOYlUwNU1IWmhYemhzVkhaRGVDMWtNSHBxV1ZCbk5rWlZZVWhMZGpnNGJqSldjR3hzUTBsbGIyNFNGMHQxUVZSaE5reElTRGMyWDJ0UVNWQjVYMkZpY1VGWkdpSkJTRTR3UlRkR2VITnVjV1JoUnpGS1FUVnlNMjFSU0ZVMk55MUpWVWxzV20xQjo3NGE5NDA4OQ",
+  "title": "Product Operations Analyst",
+  "company": "Instawork",
+  "city": "Bengaluru",
+  "group": "Product",
+  "tag": "vetted",
+  "listed_as": "",
+  "priority": "",
+  "stretch": false,
+  "fit": 6,
+  "experience": "not stated",
+  "summary": "This is a product operations role focused on data quality, process redesign, and automation across a US labor marketplace platform. It suits someone who wants to work at the intersection of product, operations, and data, though it leans more technical than typical product or business roles.",
+  "skills": [
+   "SQL",
+   "Excel / Google Sheets",
+   "Workflow automation (n8n, Zapier)",
+   "Process optimization",
+   "Data quality",
+   "Cross-functional communication"
+  ],
+  "flags": [
+   "heavy technical stack expected (scripting, REST APIs, Python/JS)",
+   "work mode and office location not stated",
+   "US-market company, unclear if Bengaluru role is local or offshore support"
+  ],
+  "apply": "https://in.linkedin.com/jobs/view/product-operations-analyst-at-instawork-4481741189",
+  "via": "LinkedIn",
+  "first_seen": "2026-12-05"
  }
 ]
